@@ -1,0 +1,674 @@
+import { useState, useEffect } from 'react';
+import { api } from '@/App';
+import { useParams, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { ArrowLeft, Plus, FileText, ClipboardCheck, Settings, Menu, X } from 'lucide-react';
+
+export default function ProjectDetails({ user, onLogout }) {
+  const { projectId } = useParams();
+  const navigate = useNavigate();
+  const [project, setProject] = useState(null);
+  const [milestones, setMilestones] = useState([]);
+  const [documents, setDocuments] = useState([]);
+  const [inspections, setInspections] = useState([]);
+  const [selections, setSelections] = useState([]);
+  const [variations, setVariations] = useState([]);
+  const [showMilestoneDialog, setShowMilestoneDialog] = useState(false);
+  const [showDocDialog, setShowDocDialog] = useState(false);
+  const [showInspectionDialog, setShowInspectionDialog] = useState(false);
+  const [showSelectionDialog, setShowSelectionDialog] = useState(false);
+  const [showVariationDialog, setShowVariationDialog] = useState(false);
+
+  const [newMilestone, setNewMilestone] = useState({ name: '', due_date: '', status: 'pending', notes: '' });
+  const [newDocument, setNewDocument] = useState({ name: '', type: 'plan', content: '' });
+  const [newInspection, setNewInspection] = useState({ date: '', status: 'pending_review', notes: '', photos: [] });
+  const [newSelection, setNewSelection] = useState({ category: 'flooring', item: '', status: 'pending', notes: '' });
+  const [newVariation, setNewVariation] = useState({ description: '', cost: 0, status: 'pending' });
+
+  useEffect(() => {
+    loadProjectData();
+  }, [projectId]);
+
+  const loadProjectData = async () => {
+    try {
+      const [projectRes, milestonesRes, docsRes, inspectionsRes, selectionsRes, variationsRes] = await Promise.all([
+        api.get(`/projects/${projectId}`),
+        api.get(`/milestones/${projectId}`),
+        api.get(`/documents/${projectId}`),
+        api.get(`/inspections/${projectId}`),
+        api.get(`/selections/${projectId}`),
+        api.get(`/variations/${projectId}`)
+      ]);
+      setProject(projectRes.data);
+      setMilestones(milestonesRes.data);
+      setDocuments(docsRes.data);
+      setInspections(inspectionsRes.data);
+      setSelections(selectionsRes.data);
+      setVariations(variationsRes.data);
+    } catch (error) {
+      toast.error('Failed to load project data');
+    }
+  };
+
+  const handleCreateMilestone = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post('/milestones', { ...newMilestone, project_id: projectId });
+      toast.success('Milestone created');
+      setShowMilestoneDialog(false);
+      setNewMilestone({ name: '', due_date: '', status: 'pending', notes: '' });
+      loadProjectData();
+    } catch (error) {
+      toast.error('Failed to create milestone');
+    }
+  };
+
+  const handleUploadDocument = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post('/documents', {
+        ...newDocument,
+        project_id: projectId,
+        uploaded_by_name: user.name
+      });
+      toast.success('Document uploaded');
+      setShowDocDialog(false);
+      setNewDocument({ name: '', type: 'plan', content: '' });
+      loadProjectData();
+    } catch (error) {
+      toast.error('Failed to upload document');
+    }
+  };
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setNewDocument({ ...newDocument, content: reader.result });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleCreateInspection = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post('/inspections', {
+        ...newInspection,
+        project_id: projectId,
+        inspector_name: user.name
+      });
+      toast.success('Inspection created');
+      setShowInspectionDialog(false);
+      setNewInspection({ date: '', status: 'pending_review', notes: '', photos: [] });
+      loadProjectData();
+    } catch (error) {
+      toast.error('Failed to create inspection');
+    }
+  };
+
+  const handleCreateSelection = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post('/selections', { ...newSelection, project_id: projectId });
+      toast.success('Selection created');
+      setShowSelectionDialog(false);
+      setNewSelection({ category: 'flooring', item: '', status: 'pending', notes: '' });
+      loadProjectData();
+    } catch (error) {
+      toast.error('Failed to create selection');
+    }
+  };
+
+  const handleCreateVariation = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post('/variations', { ...newVariation, project_id: projectId });
+      toast.success('Variation created');
+      setShowVariationDialog(false);
+      setNewVariation({ description: '', cost: 0, status: 'pending' });
+      loadProjectData();
+    } catch (error) {
+      toast.error('Failed to create variation');
+    }
+  };
+
+  const handleUpdateVariation = async (variationId, status) => {
+    try {
+      await api.put(`/variations/${variationId}`, { status, approved_by: user.name });
+      toast.success('Variation updated');
+      loadProjectData();
+    } catch (error) {
+      toast.error('Failed to update variation');
+    }
+  };
+
+  const handleUpdateSelection = async (selectionId, status) => {
+    try {
+      await api.put(`/selections/${selectionId}`, { status });
+      toast.success('Selection updated');
+      loadProjectData();
+    } catch (error) {
+      toast.error('Failed to update selection');
+    }
+  };
+
+  if (!project) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-xl text-slate-600">Loading...</div>
+      </div>
+    );
+  }
+
+  const isAdmin = user.role === 'admin';
+  const isSupervisor = user.role === 'supervisor';
+  const isCustomer = user.role === 'customer';
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <div className="max-w-7xl mx-auto p-6">
+        <Button
+          variant="outline"
+          className="mb-6"
+          onClick={() => navigate(-1)}
+          data-testid="back-button"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back
+        </Button>
+
+        {/* Project Header */}
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 mb-6">
+          <div className="flex items-start justify-between mb-6">
+            <div>
+              <h1 className="text-3xl font-bold text-slate-900 mb-2" data-testid="project-detail-title">{project.name}</h1>
+              <p className="text-slate-600">{project.address}</p>
+            </div>
+            <span className={`status-badge status-${project.status}`}>
+              {project.status.replace('_', ' ')}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <div className="text-sm text-slate-600 mb-1">Client</div>
+              <div className="font-semibold text-slate-900">{project.client_name}</div>
+            </div>
+            {project.supervisor_name && (
+              <div>
+                <div className="text-sm text-slate-600 mb-1">Supervisor</div>
+                <div className="font-semibold text-slate-900">{project.supervisor_name}</div>
+              </div>
+            )}
+            <div>
+              <div className="text-sm text-slate-600 mb-1">Budget</div>
+              <div className="font-semibold text-blue-600">${project.budget.toLocaleString()}</div>
+            </div>
+          </div>
+          <div className="mt-6">
+            <div className="flex items-center justify-between text-sm text-slate-600 mb-2">
+              <span>Overall Progress</span>
+              <span className="font-semibold">{project.completion_percentage}%</span>
+            </div>
+            <div className="progress-bar h-3">
+              <div className="progress-fill" style={{ width: `${project.completion_percentage}%` }}></div>
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <Tabs defaultValue="milestones" className="w-full">
+          <TabsList className="bg-white border border-slate-200 p-1 rounded-lg mb-6">
+            <TabsTrigger value="milestones" data-testid="tab-milestones">Milestones</TabsTrigger>
+            <TabsTrigger value="documents" data-testid="tab-documents">Documents</TabsTrigger>
+            {(isAdmin || isSupervisor) && <TabsTrigger value="inspections" data-testid="tab-inspections">Inspections</TabsTrigger>}
+            {isCustomer && <TabsTrigger value="selections" data-testid="tab-selections">Selections</TabsTrigger>}
+            <TabsTrigger value="variations" data-testid="tab-variations">Variations</TabsTrigger>
+          </TabsList>
+
+          {/* Milestones Tab */}
+          <TabsContent value="milestones">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-bold text-slate-900">Project Milestones</h2>
+                {(isAdmin || isSupervisor) && (
+                  <Dialog open={showMilestoneDialog} onOpenChange={setShowMilestoneDialog}>
+                    <DialogTrigger asChild>
+                      <Button size="sm" data-testid="add-milestone-button">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Milestone
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Create Milestone</DialogTitle>
+                      </DialogHeader>
+                      <form onSubmit={handleCreateMilestone} className="space-y-4 mt-4">
+                        <div>
+                          <Label>Milestone Name</Label>
+                          <Input
+                            data-testid="milestone-name-input"
+                            value={newMilestone.name}
+                            onChange={(e) => setNewMilestone({ ...newMilestone, name: e.target.value })}
+                            required
+                          />
+                        </div>
+                        <div>
+                          <Label>Due Date</Label>
+                          <Input
+                            type="date"
+                            data-testid="milestone-date-input"
+                            value={newMilestone.due_date}
+                            onChange={(e) => setNewMilestone({ ...newMilestone, due_date: e.target.value })}
+                            required
+                          />
+                        </div>
+                        <div>
+                          <Label>Status</Label>
+                          <select
+                            data-testid="milestone-status-select"
+                            className="w-full px-3 py-2 border border-slate-300 rounded-md"
+                            value={newMilestone.status}
+                            onChange={(e) => setNewMilestone({ ...newMilestone, status: e.target.value })}
+                          >
+                            <option value="pending">Pending</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                            <option value="delayed">Delayed</option>
+                          </select>
+                        </div>
+                        <div>
+                          <Label>Notes</Label>
+                          <textarea
+                            data-testid="milestone-notes-input"
+                            className="w-full px-3 py-2 border border-slate-300 rounded-md"
+                            rows="3"
+                            value={newMilestone.notes}
+                            onChange={(e) => setNewMilestone({ ...newMilestone, notes: e.target.value })}
+                          />
+                        </div>
+                        <Button type="submit" className="w-full" data-testid="submit-milestone-button">
+                          Create Milestone
+                        </Button>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
+                )}
+              </div>
+              <div className="timeline" data-testid="milestones-list">
+                {milestones.length === 0 ? (
+                  <p className="text-slate-500 text-center py-8">No milestones yet</p>
+                ) : (
+                  milestones.map((milestone) => (
+                    <div key={milestone.id} className="timeline-item" data-testid={`milestone-${milestone.id}`}>
+                      <div className="timeline-dot"></div>
+                      <div className="bg-slate-50 rounded-lg p-4">
+                        <div className="flex items-start justify-between mb-2">
+                          <h3 className="font-semibold text-slate-900">{milestone.name}</h3>
+                          <span className={`status-badge status-${milestone.status}`}>
+                            {milestone.status.replace('_', ' ')}
+                          </span>
+                        </div>
+                        <p className="text-sm text-slate-600 mb-2">Due: {milestone.due_date}</p>
+                        {milestone.notes && (
+                          <p className="text-sm text-slate-600">{milestone.notes}</p>
+                        )}
+                        <div className="mt-3">
+                          <div className="flex items-center justify-between text-xs text-slate-600 mb-1">
+                            <span>Progress</span>
+                            <span>{milestone.completion_percentage}%</span>
+                          </div>
+                          <div className="progress-bar">
+                            <div className="progress-fill" style={{ width: `${milestone.completion_percentage}%` }}></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* Documents Tab */}
+          <TabsContent value="documents">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-bold text-slate-900">Project Documents</h2>
+                <Dialog open={showDocDialog} onOpenChange={setShowDocDialog}>
+                  <DialogTrigger asChild>
+                    <Button size="sm" data-testid="add-document-button">
+                      <Plus className="w-4 h-4 mr-2" />
+                      Upload Document
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Upload Document</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleUploadDocument} className="space-y-4 mt-4">
+                      <div>
+                        <Label>Document Name</Label>
+                        <Input
+                          data-testid="document-name-input"
+                          value={newDocument.name}
+                          onChange={(e) => setNewDocument({ ...newDocument, name: e.target.value })}
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label>Document Type</Label>
+                        <select
+                          data-testid="document-type-select"
+                          className="w-full px-3 py-2 border border-slate-300 rounded-md"
+                          value={newDocument.type}
+                          onChange={(e) => setNewDocument({ ...newDocument, type: e.target.value })}
+                        >
+                          <option value="plan">Plan</option>
+                          <option value="permit">Permit</option>
+                          <option value="contract">Contract</option>
+                          <option value="photo">Photo</option>
+                          <option value="report">Report</option>
+                        </select>
+                      </div>
+                      <div>
+                        <Label>Upload File</Label>
+                        <Input
+                          type="file"
+                          data-testid="document-file-input"
+                          onChange={handleFileUpload}
+                          required
+                        />
+                      </div>
+                      <Button type="submit" className="w-full" data-testid="submit-document-button">
+                        Upload Document
+                      </Button>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4" data-testid="documents-list">
+                {documents.length === 0 ? (
+                  <p className="text-slate-500 text-center py-8 col-span-full">No documents yet</p>
+                ) : (
+                  documents.map((doc) => (
+                    <div key={doc.id} className="document-card" data-testid={`document-${doc.id}`}>
+                      <FileText className="w-10 h-10 text-blue-600" />
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-slate-900">{doc.name}</h3>
+                        <p className="text-sm text-slate-600 capitalize">{doc.type}</p>
+                        <p className="text-xs text-slate-500 mt-1">
+                          By {doc.uploaded_by_name} • {new Date(doc.uploaded_at).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* Inspections Tab */}
+          {(isAdmin || isSupervisor) && (
+            <TabsContent value="inspections">
+              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-xl font-bold text-slate-900">Site Inspections</h2>
+                  <Dialog open={showInspectionDialog} onOpenChange={setShowInspectionDialog}>
+                    <DialogTrigger asChild>
+                      <Button size="sm" data-testid="add-inspection-button">
+                        <Plus className="w-4 h-4 mr-2" />
+                        New Inspection
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Create Inspection Report</DialogTitle>
+                      </DialogHeader>
+                      <form onSubmit={handleCreateInspection} className="space-y-4 mt-4">
+                        <div>
+                          <Label>Inspection Date</Label>
+                          <Input
+                            type="date"
+                            data-testid="inspection-date-input"
+                            value={newInspection.date}
+                            onChange={(e) => setNewInspection({ ...newInspection, date: e.target.value })}
+                            required
+                          />
+                        </div>
+                        <div>
+                          <Label>Status</Label>
+                          <select
+                            data-testid="inspection-status-select"
+                            className="w-full px-3 py-2 border border-slate-300 rounded-md"
+                            value={newInspection.status}
+                            onChange={(e) => setNewInspection({ ...newInspection, status: e.target.value })}
+                          >
+                            <option value="passed">Passed</option>
+                            <option value="failed">Failed</option>
+                            <option value="pending_review">Pending Review</option>
+                          </select>
+                        </div>
+                        <div>
+                          <Label>Notes</Label>
+                          <textarea
+                            data-testid="inspection-notes-input"
+                            className="w-full px-3 py-2 border border-slate-300 rounded-md"
+                            rows="4"
+                            value={newInspection.notes}
+                            onChange={(e) => setNewInspection({ ...newInspection, notes: e.target.value })}
+                            required
+                          />
+                        </div>
+                        <Button type="submit" className="w-full" data-testid="submit-inspection-button">
+                          Create Inspection
+                        </Button>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+                <div className="space-y-4" data-testid="inspections-list">
+                  {inspections.length === 0 ? (
+                    <p className="text-slate-500 text-center py-8">No inspections yet</p>
+                  ) : (
+                    inspections.map((inspection) => (
+                      <div key={inspection.id} className="border border-slate-200 rounded-lg p-4" data-testid={`inspection-${inspection.id}`}>
+                        <div className="flex items-start justify-between mb-3">
+                          <div>
+                            <h3 className="font-semibold text-slate-900">Inspection by {inspection.inspector_name}</h3>
+                            <p className="text-sm text-slate-600 mt-1">Date: {inspection.date}</p>
+                          </div>
+                          <span className={`status-badge status-${inspection.status}`}>
+                            {inspection.status.replace('_', ' ')}
+                          </span>
+                        </div>
+                        <p className="text-sm text-slate-700">{inspection.notes}</p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </TabsContent>
+          )}
+
+          {/* Selections Tab */}
+          {isCustomer && (
+            <TabsContent value="selections">
+              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-xl font-bold text-slate-900">My Selections</h2>
+                  <Dialog open={showSelectionDialog} onOpenChange={setShowSelectionDialog}>
+                    <DialogTrigger asChild>
+                      <Button size="sm" data-testid="add-selection-button">
+                        <Plus className="w-4 h-4 mr-2" />
+                        New Selection
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Submit Selection</DialogTitle>
+                      </DialogHeader>
+                      <form onSubmit={handleCreateSelection} className="space-y-4 mt-4">
+                        <div>
+                          <Label>Category</Label>
+                          <select
+                            data-testid="selection-category-select"
+                            className="w-full px-3 py-2 border border-slate-300 rounded-md"
+                            value={newSelection.category}
+                            onChange={(e) => setNewSelection({ ...newSelection, category: e.target.value })}
+                          >
+                            <option value="flooring">Flooring</option>
+                            <option value="fixtures">Fixtures</option>
+                            <option value="colors">Colors</option>
+                            <option value="appliances">Appliances</option>
+                            <option value="other">Other</option>
+                          </select>
+                        </div>
+                        <div>
+                          <Label>Item/Choice</Label>
+                          <Input
+                            data-testid="selection-item-input"
+                            value={newSelection.item}
+                            onChange={(e) => setNewSelection({ ...newSelection, item: e.target.value })}
+                            required
+                          />
+                        </div>
+                        <div>
+                          <Label>Notes</Label>
+                          <textarea
+                            data-testid="selection-notes-input"
+                            className="w-full px-3 py-2 border border-slate-300 rounded-md"
+                            rows="3"
+                            value={newSelection.notes}
+                            onChange={(e) => setNewSelection({ ...newSelection, notes: e.target.value })}
+                          />
+                        </div>
+                        <Button type="submit" className="w-full" data-testid="submit-selection-button">
+                          Submit Selection
+                        </Button>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+                <div className="space-y-4" data-testid="selections-list">
+                  {selections.length === 0 ? (
+                    <p className="text-slate-500 text-center py-8">No selections yet</p>
+                  ) : (
+                    selections.map((selection) => (
+                      <div key={selection.id} className="border border-slate-200 rounded-lg p-4" data-testid={`selection-${selection.id}`}>
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-slate-900 capitalize">{selection.category}</h3>
+                            <p className="text-slate-700 mt-1">{selection.item}</p>
+                            {selection.notes && <p className="text-sm text-slate-600 mt-2">{selection.notes}</p>}
+                          </div>
+                          <span className={`status-badge status-${selection.status}`}>
+                            {selection.status}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </TabsContent>
+          )}
+
+          {/* Variations Tab */}
+          <TabsContent value="variations">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-bold text-slate-900">Variation Requests</h2>
+                <Dialog open={showVariationDialog} onOpenChange={setShowVariationDialog}>
+                  <DialogTrigger asChild>
+                    <Button size="sm" data-testid="add-variation-button">
+                      <Plus className="w-4 h-4 mr-2" />
+                      Request Variation
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Request Variation</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleCreateVariation} className="space-y-4 mt-4">
+                      <div>
+                        <Label>Description</Label>
+                        <textarea
+                          data-testid="variation-description-input"
+                          className="w-full px-3 py-2 border border-slate-300 rounded-md"
+                          rows="4"
+                          value={newVariation.description}
+                          onChange={(e) => setNewVariation({ ...newVariation, description: e.target.value })}
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label>Additional Cost ($)</Label>
+                        <Input
+                          type="number"
+                          data-testid="variation-cost-input"
+                          value={newVariation.cost}
+                          onChange={(e) => setNewVariation({ ...newVariation, cost: parseFloat(e.target.value) })}
+                          required
+                        />
+                      </div>
+                      <Button type="submit" className="w-full" data-testid="submit-variation-button">
+                        Submit Request
+                      </Button>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              </div>
+              <div className="space-y-4" data-testid="variations-list">
+                {variations.length === 0 ? (
+                  <p className="text-slate-500 text-center py-8">No variations yet</p>
+                ) : (
+                  variations.map((variation) => (
+                    <div key={variation.id} className="border border-slate-200 rounded-lg p-4" data-testid={`variation-${variation.id}`}>
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1">
+                          <p className="text-slate-700">{variation.description}</p>
+                          <p className="text-lg font-semibold text-blue-600 mt-2">
+                            ${variation.cost.toLocaleString()}
+                          </p>
+                        </div>
+                        <span className={`status-badge status-${variation.status}`}>
+                          {variation.status}
+                        </span>
+                      </div>
+                      {isAdmin && variation.status === 'pending' && (
+                        <div className="flex gap-2 mt-3">
+                          <Button
+                            size="sm"
+                            onClick={() => handleUpdateVariation(variation.id, 'approved')}
+                            data-testid={`approve-variation-${variation.id}`}
+                          >
+                            Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleUpdateVariation(variation.id, 'rejected')}
+                            data-testid={`reject-variation-${variation.id}`}
+                          >
+                            Reject
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}
