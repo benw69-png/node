@@ -405,7 +405,11 @@ export default function WorkflowAdmin({ user, onLogout }) {
                             {tasks.map((task) => (
                               <div
                                 key={task.id}
-                                className="border border-slate-200 rounded-lg p-4 hover:border-blue-300 transition-all"
+                                className="border border-slate-200 rounded-lg p-4 hover:border-blue-300 transition-all cursor-pointer"
+                                onClick={() => {
+                                  setSelectedTask(task);
+                                  setShowTaskDialog(true);
+                                }}
                                 data-testid={`task-${task.id}`}
                               >
                                 <div className="flex items-start gap-3">
