@@ -487,6 +487,110 @@ export default function WorkflowAdmin({ user, onLogout }) {
           </div>
         </div>
       </div>
+
+      {/* Task Detail Dialog for Admin */}
+      <Dialog open={showTaskDialog} onOpenChange={setShowTaskDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          {selectedTask && (
+            <>
+              <DialogHeader>
+                <DialogTitle>{selectedTask.name}</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 mt-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <div className="text-sm text-slate-600 mb-1">Category</div>
+                    <Badge className={selectedTask.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}>
+                      {selectedTask.category}
+                    </Badge>
+                  </div>
+                  <div>
+                    <div className="text-sm text-slate-600 mb-1">Department</div>
+                    <div className="font-semibold">{selectedTask.department}</div>
+                  </div>
+                  <div>
+                    <div className="text-sm text-slate-600 mb-1">Assigned To</div>
+                    <div className="font-semibold">{selectedTask.assignee_name || 'Unassigned'}</div>
+                  </div>
+                  <div>
+                    <div className="text-sm text-slate-600 mb-1">Sequence</div>
+                    <div className="font-semibold">Step {selectedTask.sequence}</div>
+                  </div>
+                  {selectedTask.due_date && (
+                    <div>
+                      <div className="text-sm text-slate-600 mb-1">Due Date</div>
+                      <div className="font-semibold">
+                        {new Date(selectedTask.due_date).toLocaleDateString()}
+                      </div>
+                    </div>
+                  )}
+                  <div>
+                    <div className="text-sm text-slate-600 mb-1">Status</div>
+                    <Badge className={selectedTask.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-800'}>
+                      {selectedTask.status.replace('_', ' ')}
+                    </Badge>
+                  </div>
+                </div>
+
+                {selectedTask.checklist_items && selectedTask.checklist_items.length > 0 && (
+                  <div>
+                    <h3 className="font-semibold text-slate-900 mb-3">Checklist Items (Admin Override)</h3>
+                    <div className="space-y-3" data-testid="admin-task-checklist">
+                      {selectedTask.checklist_items.map((item, index) => (
+                        <div key={index} className="flex items-start gap-3 p-3 bg-slate-50 rounded-lg">
+                          <Checkbox
+                            checked={selectedTask.checklist_completed[index]}
+                            onCheckedChange={() =>
+                              handleChecklistToggle(
+                                selectedTask.id,
+                                index,
+                                selectedTask.checklist_completed
+                              )
+                            }
+                            data-testid={`admin-checklist-item-${index}`}
+                            disabled={selectedTask.status === 'completed'}
+                          />
+                          <label className="flex-1 text-sm text-slate-700">
+                            {item}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {selectedTask.status !== 'completed' && (
+                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <p className="text-sm text-yellow-900">
+                      <strong>Admin Override:</strong> You can complete this task on behalf of {selectedTask.assignee_name || 'the assignee'}.
+                    </p>
+                  </div>
+                )}
+
+                <div className="flex gap-3 pt-4">
+                  {selectedTask.status !== 'completed' && (
+                    <Button
+                      onClick={() => handleCompleteTask(selectedTask.id)}
+                      className="flex-1 bg-green-600 hover:bg-green-700"
+                      disabled={loading}
+                      data-testid="admin-complete-task-button"
+                    >
+                      {loading ? 'Completing...' : 'Mark as Complete (Admin)'}
+                    </Button>
+                  )}
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowTaskDialog(false)}
+                    data-testid="cancel-button"
+                  >
+                    Close
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
