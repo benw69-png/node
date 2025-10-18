@@ -111,6 +111,10 @@ function App() {
             path="/field"
             element={user && user.role === 'supervisor' ? <FieldManagement user={user} onLogout={handleLogout} /> : <Navigate to="/" />}
           />
+          <Route
+            path="/tasks"
+            element={user ? <TaskManagement user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
+          />
         </Routes>
       </BrowserRouter>
     </div>
