@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { LayoutDashboard, FolderKanban, TrendingUp, LogOut, Menu, X, Search, ChevronRight, CheckCircle2, Clock, User } from 'lucide-react';
 
 export default function WorkflowAdmin({ user, onLogout }) {
