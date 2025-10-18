@@ -88,6 +88,8 @@ function App() {
                   <CustomerPortal user={user} onLogout={handleLogout} />
                 ) : user.role === 'supervisor' ? (
                   <FieldManagement user={user} onLogout={handleLogout} />
+                ) : user.role === 'staff' ? (
+                  <TaskManagement user={user} onLogout={handleLogout} />
                 ) : (
                   <AdminDashboard user={user} onLogout={handleLogout} />
                 )
