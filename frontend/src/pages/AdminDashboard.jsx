@@ -57,6 +57,10 @@ export default function AdminDashboard({ user, onLogout }) {
             <FolderKanban className="w-5 h-5" />
             Projects
           </a>
+          <a href="/workflow-admin" className="sidebar-item" data-testid="nav-workflow">
+            <HardHat className="w-5 h-5" />
+            Workflow Admin
+          </a>
           <a href="/crm" className="sidebar-item" data-testid="nav-crm">
             <TrendingUp className="w-5 h-5" />
             CRM & Leads
