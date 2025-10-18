@@ -249,7 +249,12 @@ export default function CRMPage({ user, onLogout }) {
               <p className="text-slate-500 text-center py-8">No leads yet. Create your first lead to get started.</p>
             ) : (
               leads.map((lead) => (
-                <div key={lead.id} className="border border-slate-200 rounded-lg p-4" data-testid={`lead-card-${lead.id}`}>
+                <div 
+                  key={lead.id} 
+                  className="border border-slate-200 rounded-lg p-4 hover:border-blue-500 hover:shadow-md transition-all cursor-pointer" 
+                  onClick={() => navigate(`/leads/${lead.id}`)}
+                  data-testid={`lead-card-${lead.id}`}
+                >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
                       <h3 className="font-bold text-lg text-slate-900">{lead.name}</h3>
