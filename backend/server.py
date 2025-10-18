@@ -854,7 +854,8 @@ async def complete_task(task_id: str, current_user: dict = Depends(get_current_u
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
     
-    if task['assignee_id'] != current_user['id']:
+    # Allow admin to complete any task, or assignee to complete their own
+    if current_user['role'] != 'admin' and task['assignee_id'] != current_user['id']:
         raise HTTPException(status_code=403, detail="Not your task")
     
     # Check all checklist items are completed
@@ -867,7 +868,8 @@ async def complete_task(task_id: str, current_user: dict = Depends(get_current_u
         {"id": task_id},
         {"$set": {
             "status": "completed",
-            "completed_at": datetime.now(timezone.utc).isoformat()
+            "completed_at": datetime.now(timezone.utc).isoformat(),
+            "completed_by": current_user['name']
         }}
     )
     
