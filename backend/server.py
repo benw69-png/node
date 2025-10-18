@@ -547,6 +547,267 @@ async def get_users(current_user: dict = Depends(get_current_user)):
             u['created_at'] = datetime.fromisoformat(u['created_at'])
     return users
 
+# Task Management Routes
+TASK_TEMPLATES = [
+    {"sequence": 1, "name": "New Lead - Information Entry", "category": "Sales", "department": "Sales", "assignee_name": None, "checklist": ["Input Client information", "Specify dwelling type", "Initial contact made with Client"], "days_to_complete": 1},
+    {"sequence": 2, "name": "New Lead - Followup Call", "category": "Sales", "department": "Sales", "assignee_name": None, "checklist": [], "days_to_complete": 2},
+    {"sequence": 3, "name": "New Lead - Initial Client Meeting", "category": "Sales", "department": "Sales", "assignee_name": None, "checklist": ["Establish job budget/viability"], "days_to_complete": 3},
+    {"sequence": 4, "name": "Initial Contact Made - Approve for Design", "category": "Sales", "department": "Administration", "assignee_name": "Ben White", "checklist": [], "days_to_complete": 1},
+    {"sequence": 5, "name": "Initial Contact Made - Submit for Design", "category": "Sales", "department": "Sales", "assignee_name": None, "checklist": ["Checked if survey available", "Provide design/developers guidelines", "Provide budget and brief"], "days_to_complete": 1},
+    {"sequence": 6, "name": "Plan Design - Generate Design", "category": "Sales", "department": "Drafting", "assignee_name": "Gary Henderson", "checklist": [], "days_to_complete": 5},
+    {"sequence": 7, "name": "Plan Design Presented - Send Sketch to Client", "category": "Sales", "department": "Sales", "assignee_name": None, "checklist": [], "days_to_complete": 1},
+    {"sequence": 8, "name": "Plan Design Presented - Log Sketch Amendments", "category": "Sales", "department": "Sales", "assignee_name": None, "checklist": ["Log all changes required to sketch", "Submit to Designer"], "days_to_complete": 2},
+    {"sequence": 9, "name": "Plan Design Presented - Update Sketch", "category": "Sales", "department": "Drafting", "assignee_name": "Gary Henderson", "checklist": ["Update sketch revision number", "Submit amended sketch to Sales Consultant"], "days_to_complete": 3},
+    {"sequence": 10, "name": "Plan Design Presented - Prepare for Estimating", "category": "Sales", "department": "Sales", "assignee_name": None, "checklist": ["Log Inclusions", "Log Options", "Complete Siteworks Checklist", "Upload site photos"], "days_to_complete": 2},
+    {"sequence": 11, "name": "In Estimating - Generate Estimate", "category": "Sales", "department": "Estimating", "assignee_name": "Chris Pontin", "checklist": ["Generate House Price", "Generate Options", "Generate Siteworks"], "days_to_complete": 3},
+    {"sequence": 12, "name": "In Estimating - Price Check/Confirmation", "category": "Sales", "department": "Estimating", "assignee_name": "Chris Pontin", "checklist": ["House price checked with Ben"], "days_to_complete": 1},
+    {"sequence": 13, "name": "In Estimating - Generate Proposal", "category": "Sales", "department": "Estimating", "assignee_name": "Chris Pontin", "checklist": [], "days_to_complete": 1},
+    {"sequence": 14, "name": "Estimate Presented - Send Proposal to Client", "category": "Sales", "department": "Sales", "assignee_name": None, "checklist": [], "days_to_complete": 1},
+    {"sequence": 15, "name": "Estimate Presented - Followup Call/Meeting", "category": "Sales", "department": "Sales", "assignee_name": None, "checklist": ["Approved", "Amendments required"], "days_to_complete": 3},
+    {"sequence": 16, "name": "Estimate Presented - PPA Signing Meeting/Call", "category": "Sales", "department": "Sales", "assignee_name": None, "checklist": ["Plan changes and selection options logged", "Check client details", "Certificate of Title requested", "PPA documents signed by Client", "PPA documents signed by Sales Consultant"], "days_to_complete": 5},
+    {"sequence": 17, "name": "PPA Signed - PPA Deposit Received", "category": "Pre Contract", "department": "Accounts", "assignee_name": "Maureen van Aarde", "checklist": ["Deposit received", "Invoiced & receipted"], "days_to_complete": 7},
+    {"sequence": 18, "name": "PPA Signed - Job specification & plan check", "category": "Pre Contract", "department": "Contracts", "assignee_name": "Mark van Aarde", "checklist": ["Job lever-arch file opened", "Check plan and specification against original", "All relevant documents saved to system", "Record any deductions", "Check BAL", "Check Noise"], "days_to_complete": 2},
+    {"sequence": 19, "name": "PPA Signed - Request DB4UD", "category": "Pre Contract", "department": "Drafting", "assignee_name": "Carl Anderson", "checklist": [], "days_to_complete": 1},
+    {"sequence": 20, "name": "PPA Signed - Site Survey", "category": "Pre Contract", "department": "Drafting", "assignee_name": "Carl Anderson", "checklist": ["Check if survey provided and order if required", "Survey ordered", "Survey received"], "days_to_complete": 10},
+    {"sequence": 21, "name": "PPA Signed - Site Classification", "category": "Pre Contract", "department": "Drafting", "assignee_name": "Carl Anderson", "checklist": ["Check if site class provided and order if required", "Site class ordered", "Site class received"], "days_to_complete": 14},
+    {"sequence": 22, "name": "PPA Signed - DA/Planning Check", "category": "Pre Contract", "department": "Drafting", "assignee_name": "Carl Anderson", "checklist": ["DA/Planning Required"], "days_to_complete": 2},
+    {"sequence": 23, "name": "In Planning - Assign Draftee", "category": "Pre Contract", "department": "Drafting", "assignee_name": "Carl Anderson", "checklist": ["Planning"], "days_to_complete": 1},
+    {"sequence": 24, "name": "In Planning - Prepare Planning Drawings", "category": "Pre Contract", "department": "Drafting", "assignee_name": None, "checklist": [], "days_to_complete": 7},
+    {"sequence": 25, "name": "In Planning - Planning Drawings Checking", "category": "Pre Contract", "department": "Drafting", "assignee_name": "Carl Anderson", "checklist": [], "days_to_complete": 2},
+    {"sequence": 26, "name": "Working Drawings - Assign Draftee", "category": "Pre Contract", "department": "Drafting", "assignee_name": "Carl Anderson", "checklist": [], "days_to_complete": 1},
+    {"sequence": 27, "name": "Working Drawings - Prepare Drawings", "category": "Pre Contract", "department": "Drafting", "assignee_name": None, "checklist": [], "days_to_complete": 10},
+    {"sequence": 28, "name": "Working Drawings - Checking", "category": "Pre Contract", "department": "Drafting", "assignee_name": "Carl Anderson", "checklist": [], "days_to_complete": 2},
+    {"sequence": 29, "name": "In Planning - Planning/DA Approval Lodgement", "category": "Pre Contract", "department": "Drafting", "assignee_name": "Carl Anderson", "checklist": ["Lodged", "Paid", "Received"], "days_to_complete": 30},
+    {"sequence": 30, "name": "In Planning - Planning/DA Checked", "category": "Pre Contract", "department": "Drafting", "assignee_name": "Carl Anderson", "checklist": [], "days_to_complete": 2},
+    {"sequence": 31, "name": "Drafting - Check/Order BAL Certification", "category": "Pre Contract", "department": "Drafting", "assignee_name": "Carl Anderson", "checklist": ["BAL Checked", "BAL Ordered", "BAL Received"], "days_to_complete": 14},
+    {"sequence": 32, "name": "Drafting - Check/Order Noise Report", "category": "Pre Contract", "department": "Drafting", "assignee_name": "Carl Anderson", "checklist": ["Noise Checked", "Noise Ordered", "Noise Received"], "days_to_complete": 14},
+    {"sequence": 33, "name": "Drafting - Order Energy Report", "category": "Pre Contract", "department": "Drafting", "assignee_name": "Carl Anderson", "checklist": ["Energy Ordered", "Energy Received", "Changes logged (if any)"], "days_to_complete": 14},
+    {"sequence": 34, "name": "Working Drawings - Demolition Notice", "category": "Pre Contract", "department": "Sales", "assignee_name": None, "checklist": ["Notify Drafting once Clients Demolition has been completed"], "days_to_complete": 14},
+    {"sequence": 35, "name": "Pre Contract - Raise Amendments", "category": "Pre Contract", "department": "Sales", "assignee_name": None, "checklist": ["Log all required amendments", "Provide markups where required"], "days_to_complete": 3},
+    {"sequence": 36, "name": "Pre Contract - Submit Amendments for Signing", "category": "Pre Contract", "department": "Sales", "assignee_name": None, "checklist": ["Final structural sign-off", "Signed amendments"], "days_to_complete": 5},
+    {"sequence": 37, "name": "Pre Contract - Submit Amendments to Drafting", "category": "Pre Contract", "department": "Sales", "assignee_name": None, "checklist": ["Amendments checked", "Amendments added to working drawings", "Queries logged (if applicable)"], "days_to_complete": 2},
+    {"sequence": 38, "name": "Pre Contract - Update Working Drawings", "category": "Pre Contract", "department": "Drafting", "assignee_name": "Carl Anderson", "checklist": [], "days_to_complete": 5},
+    {"sequence": 39, "name": "Contracts In Progress - Request Siteworks Quotes", "category": "Pre Contract", "department": "Contracts", "assignee_name": "Mark van Aarde", "checklist": ["Earthworks received", "Stormwater received", "Retaining received", "Noted additional items (if any)"], "days_to_complete": 10},
+    {"sequence": 40, "name": "Contracts In Progress - Prepare Addenda", "category": "Pre Contract", "department": "Contracts", "assignee_name": "Mark van Aarde", "checklist": ["Working drawing set checked", "Addenda complete"], "days_to_complete": 3},
+    {"sequence": 41, "name": "Contracts In Progress - Energy Upgrades", "category": "Pre Contract", "department": "Contracts", "assignee_name": "Mark van Aarde", "checklist": ["Energy upgrades checked", "Energy upgrades costed (if required)", "Plans checked"], "days_to_complete": 2},
+    {"sequence": 42, "name": "Contracts In Progress - BAL Upgrades", "category": "Pre Contract", "department": "Contracts", "assignee_name": "Mark van Aarde", "checklist": ["BAL checked against estimate for changes", "Costings updated (if required)"], "days_to_complete": 2},
+    {"sequence": 43, "name": "Contracts In Progress - Noise Upgrades", "category": "Pre Contract", "department": "Contracts", "assignee_name": "Mark van Aarde", "checklist": ["Noise upgrades noted", "Noise upgrades costed", "Job costings updated accordingly"], "days_to_complete": 2},
+    {"sequence": 44, "name": "Contracts In Progress - Final Check", "category": "Pre Contract", "department": "Contracts", "assignee_name": "Mark van Aarde", "checklist": ["Price Checked", "All amendments accounted for", "All upgrades accounted for", "Planning amendments accounted for", "WD set checked and updated", "Client details and contact info checked", "Payment schedule calculated", "HIA Document generated"], "days_to_complete": 2},
+    {"sequence": 45, "name": "Contracts In Progress - Contracts Issued", "category": "Pre Contract", "department": "Contracts", "assignee_name": "Mark van Aarde", "checklist": ["DocuSign Documents submitted to Client", "DocuSign documents received back signed", "All documents uploaded"], "days_to_complete": 7},
+    {"sequence": 46, "name": "Contracts In Progress - Prepare Client for Prestart", "category": "Pre Contract", "department": "Sales", "assignee_name": None, "checklist": ["Introduced Client to Portal", "Advised Client to Complete Tile Selection"], "days_to_complete": 3},
+]
+
+async def create_notification(user_id: str, notification_type: str, title: str, message: str, link: str = None):
+    """Helper function to create in-app notifications"""
+    notification = Notification(
+        user_id=user_id,
+        type=notification_type,
+        title=title,
+        message=message,
+        link=link
+    )
+    doc = notification.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.notifications.insert_one(doc)
+
+async def auto_create_next_task(project_id: str, lead_id: str, completed_sequence: int, sales_consultant_id: str = None):
+    """Automatically create next task in sequence when current task completes"""
+    next_sequence = completed_sequence + 1
+    
+    # Find template for next task
+    template = next((t for t in TASK_TEMPLATES if t['sequence'] == next_sequence), None)
+    if not template:
+        return None  # No more tasks
+    
+    # Determine assignee
+    assignee_id = None
+    assignee_name = template['assignee_name']
+    
+    if assignee_name:
+        # Find user by name
+        user = await db.users.find_one({"name": assignee_name}, {"_id": 0})
+        if user:
+            assignee_id = user['id']
+    elif template['department'] == 'Sales' and sales_consultant_id:
+        # Assign to sales consultant
+        user = await db.users.find_one({"id": sales_consultant_id}, {"_id": 0})
+        if user:
+            assignee_id = user['id']
+            assignee_name = user['name']
+    
+    # Calculate due date
+    due_date = (datetime.now(timezone.utc) + timedelta(days=template['days_to_complete'])).strftime('%Y-%m-%d')
+    
+    # Create task
+    task = Task(
+        project_id=project_id,
+        lead_id=lead_id,
+        sequence=template['sequence'],
+        name=template['name'],
+        category=template['category'],
+        department=template['department'],
+        assignee_id=assignee_id,
+        assignee_name=assignee_name,
+        status='pending',
+        due_date=due_date,
+        checklist_items=template['checklist'],
+        checklist_completed=[False] * len(template['checklist'])
+    )
+    
+    doc = task.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.tasks.insert_one(doc)
+    
+    # Create notification for assignee
+    if assignee_id:
+        await create_notification(
+            user_id=assignee_id,
+            notification_type='task_assigned',
+            title='New Task Assigned',
+            message=f'You have been assigned: {template["name"]}',
+            link=f'/tasks'
+        )
+    
+    return task
+
+@api_router.post("/tasks/start-workflow")
+async def start_task_workflow(project_id: str, lead_id: str, sales_consultant_id: str, current_user: dict = Depends(get_current_user)):
+    """Start the task workflow for a new lead/project"""
+    if current_user['role'] not in ['admin']:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Create first task
+    template = TASK_TEMPLATES[0]
+    
+    # First task assigned to sales consultant
+    due_date = (datetime.now(timezone.utc) + timedelta(days=template['days_to_complete'])).strftime('%Y-%m-%d')
+    
+    task = Task(
+        project_id=project_id,
+        lead_id=lead_id,
+        sequence=template['sequence'],
+        name=template['name'],
+        category=template['category'],
+        department=template['department'],
+        assignee_id=sales_consultant_id,
+        assignee_name=current_user['name'],
+        status='pending',
+        due_date=due_date,
+        checklist_items=template['checklist'],
+        checklist_completed=[False] * len(template['checklist'])
+    )
+    
+    doc = task.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.tasks.insert_one(doc)
+    
+    # Notify sales consultant
+    await create_notification(
+        user_id=sales_consultant_id,
+        notification_type='task_assigned',
+        title='New Lead Task Assigned',
+        message=f'You have been assigned: {template["name"]}',
+        link=f'/tasks'
+    )
+    
+    return {"success": True, "task": task}
+
+@api_router.get("/tasks/my-tasks", response_model=List[Task])
+async def get_my_tasks(current_user: dict = Depends(get_current_user)):
+    """Get all tasks assigned to current user"""
+    tasks = await db.tasks.find({"assignee_id": current_user['id']}, {"_id": 0}).to_list(1000)
+    for t in tasks:
+        if isinstance(t.get('created_at'), str):
+            t['created_at'] = datetime.fromisoformat(t['created_at'])
+        if isinstance(t.get('completed_at'), str):
+            t['completed_at'] = datetime.fromisoformat(t['completed_at'])
+    return sorted(tasks, key=lambda x: (x.get('status') != 'pending', x.get('sequence', 999)))
+
+@api_router.get("/tasks/project/{project_id}", response_model=List[Task])
+async def get_project_tasks(project_id: str, current_user: dict = Depends(get_current_user)):
+    """Get all tasks for a project (admin view)"""
+    if current_user['role'] not in ['admin']:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    tasks = await db.tasks.find({"project_id": project_id}, {"_id": 0}).to_list(1000)
+    for t in tasks:
+        if isinstance(t.get('created_at'), str):
+            t['created_at'] = datetime.fromisoformat(t['created_at'])
+        if isinstance(t.get('completed_at'), str):
+            t['completed_at'] = datetime.fromisoformat(t['completed_at'])
+    return sorted(tasks, key=lambda x: x.get('sequence', 999))
+
+@api_router.put("/tasks/{task_id}/checklist")
+async def update_checklist(task_id: str, checklist_completed: List[bool], current_user: dict = Depends(get_current_user)):
+    """Update checklist items for a task"""
+    task = await db.tasks.find_one({"id": task_id}, {"_id": 0})
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    
+    if task['assignee_id'] != current_user['id']:
+        raise HTTPException(status_code=403, detail="Not your task")
+    
+    await db.tasks.update_one({"id": task_id}, {"$set": {"checklist_completed": checklist_completed}})
+    return {"success": True}
+
+@api_router.post("/tasks/{task_id}/complete")
+async def complete_task(task_id: str, current_user: dict = Depends(get_current_user)):
+    """Mark task as complete and auto-create next task"""
+    task = await db.tasks.find_one({"id": task_id}, {"_id": 0})
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    
+    if task['assignee_id'] != current_user['id']:
+        raise HTTPException(status_code=403, detail="Not your task")
+    
+    # Check all checklist items are completed
+    if task.get('checklist_items') and len(task.get('checklist_items', [])) > 0:
+        if not all(task.get('checklist_completed', [])):
+            raise HTTPException(status_code=400, detail="All checklist items must be completed first")
+    
+    # Mark task as completed
+    await db.tasks.update_one(
+        {"id": task_id},
+        {"$set": {
+            "status": "completed",
+            "completed_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    # Auto-create next task
+    await auto_create_next_task(
+        project_id=task['project_id'],
+        lead_id=task.get('lead_id'),
+        completed_sequence=task['sequence'],
+        sales_consultant_id=task['assignee_id'] if task['department'] == 'Sales' else None
+    )
+    
+    return {"success": True, "message": "Task completed and next task created"}
+
+@api_router.get("/notifications", response_model=List[Notification])
+async def get_notifications(current_user: dict = Depends(get_current_user)):
+    """Get user notifications"""
+    notifications = await db.notifications.find({"user_id": current_user['id']}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    for n in notifications:
+        if isinstance(n.get('created_at'), str):
+            n['created_at'] = datetime.fromisoformat(n['created_at'])
+    return notifications
+
+@api_router.put("/notifications/{notification_id}/read")
+async def mark_notification_read(notification_id: str, current_user: dict = Depends(get_current_user)):
+    """Mark notification as read"""
+    await db.notifications.update_one(
+        {"id": notification_id, "user_id": current_user['id']},
+        {"$set": {"read": True}}
+    )
+    return {"success": True}
+
+@api_router.get("/notifications/unread-count")
+async def get_unread_count(current_user: dict = Depends(get_current_user)):
+    """Get count of unread notifications"""
+    count = await db.notifications.count_documents({"user_id": current_user['id'], "read": False})
+    return {"count": count}
+
 app.include_router(api_router)
 
 app.add_middleware(
