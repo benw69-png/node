@@ -116,6 +116,10 @@ function App() {
             path="/tasks"
             element={user ? <TaskManagement user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
           />
+          <Route
+            path="/leads/:leadId"
+            element={user && user.role === 'admin' ? <LeadDetails user={user} onLogout={handleLogout} /> : <Navigate to="/" />}
+          />
         </Routes>
       </BrowserRouter>
     </div>
