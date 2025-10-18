@@ -3,7 +3,7 @@ import { api } from '@/App';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { LayoutDashboard, FolderKanban, Users, TrendingUp, LogOut, Menu, X } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, Users, TrendingUp, LogOut, Menu, X, HardHat } from 'lucide-react';
 
 export default function AdminDashboard({ user, onLogout }) {
   const navigate = useNavigate();
