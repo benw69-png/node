@@ -217,90 +217,308 @@ export default function CRMPage({ user, onLogout }) {
           </Dialog>
         </div>
 
-        {/* Pipeline Overview */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-          <div className="bg-white rounded-lg shadow-sm p-4 border-l-4 border-blue-500">
-            <div className="text-2xl font-bold text-slate-900">{groupedLeads.new.length}</div>
-            <div className="text-sm text-slate-600 mt-1">New</div>
-          </div>
-          <div className="bg-white rounded-lg shadow-sm p-4 border-l-4 border-yellow-500">
-            <div className="text-2xl font-bold text-slate-900">{groupedLeads.contacted.length}</div>
-            <div className="text-sm text-slate-600 mt-1">Contacted</div>
-          </div>
-          <div className="bg-white rounded-lg shadow-sm p-4 border-l-4 border-purple-500">
-            <div className="text-2xl font-bold text-slate-900">{groupedLeads.qualified.length}</div>
-            <div className="text-sm text-slate-600 mt-1">Qualified</div>
-          </div>
-          <div className="bg-white rounded-lg shadow-sm p-4 border-l-4 border-orange-500">
-            <div className="text-2xl font-bold text-slate-900">{groupedLeads.proposal_sent.length}</div>
-            <div className="text-sm text-slate-600 mt-1">Proposal Sent</div>
-          </div>
-          <div className="bg-white rounded-lg shadow-sm p-4 border-l-4 border-green-500">
-            <div className="text-2xl font-bold text-slate-900">{groupedLeads.won.length}</div>
-            <div className="text-sm text-slate-600 mt-1">Won</div>
-          </div>
-          <div className="bg-white rounded-lg shadow-sm p-4 border-l-4 border-red-500">
-            <div className="text-2xl font-bold text-slate-900">{groupedLeads.lost.length}</div>
-            <div className="text-sm text-slate-600 mt-1">Lost</div>
-          </div>
-        </div>
-
-        {/* Leads List */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-          <h2 className="text-xl font-bold text-slate-900 mb-6">All Leads</h2>
-          <div className="space-y-4" data-testid="leads-list">
-            {leads.length === 0 ? (
-              <p className="text-slate-500 text-center py-8">No leads yet. Create your first lead to get started.</p>
-            ) : (
-              leads.map((lead) => (
-                <div 
-                  key={lead.id} 
-                  className="border border-slate-200 rounded-lg p-4 hover:border-blue-500 hover:shadow-md transition-all cursor-pointer" 
-                  onClick={() => navigate(`/leads/${lead.id}`)}
-                  data-testid={`lead-card-${lead.id}`}
-                >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex-1">
-                      <h3 className="font-bold text-lg text-slate-900">{lead.name}</h3>
-                      <p className="text-sm text-slate-600 mt-1">{lead.email} • {lead.phone}</p>
-                      <p className="text-sm text-slate-600 mt-1">
-                        <span className="font-medium">Source:</span> {lead.source}
-                      </p>
-                      {lead.budget > 0 && (
-                        <p className="text-sm font-semibold text-blue-600 mt-1">
-                          Budget: ${lead.budget.toLocaleString()}
-                        </p>
-                      )}
-                      {lead.notes && (
-                        <p className="text-sm text-slate-600 mt-2">{lead.notes}</p>
-                      )}
-                    </div>
-                    <div className="flex flex-col items-end gap-2">
-                      <span className={`status-badge status-${lead.status}`}>
-                        {lead.status.replace('_', ' ')}
+        {/* Kanban Board */}
+        <div className="overflow-x-auto pb-4">
+          <div className="flex gap-4 min-w-max">
+            {/* New Lead Column */}
+            <div className="w-80 flex-shrink-0">
+              <div className="bg-gradient-to-br from-emerald-400 to-teal-500 rounded-t-lg p-4 text-white">
+                <h3 className="font-bold text-lg">New Lead</h3>
+                <p className="text-sm opacity-90">{groupedLeads.new.length} deals</p>
+              </div>
+              <div className="bg-slate-100 p-3 space-y-3 min-h-[600px] rounded-b-lg" data-testid="column-new">
+                {groupedLeads.new.map((lead) => (
+                  <div
+                    key={lead.id}
+                    className="bg-white rounded-lg p-4 shadow-sm border border-slate-200 hover:shadow-md cursor-pointer transition-all"
+                    onClick={() => navigate(`/leads/${lead.id}`)}
+                    data-testid={`lead-card-${lead.id}`}
+                  >
+                    <h4 className="font-semibold text-slate-900 mb-2">{lead.name}</h4>
+                    <div className="flex items-center gap-2 text-xs text-slate-600 mb-2">
+                      <span className="flex items-center gap-1">
+                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+                        {lead.email}
                       </span>
-                      <select
-                        data-testid={`lead-status-select-${lead.id}`}
-                        className="text-sm px-2 py-1 border border-slate-300 rounded"
-                        value={lead.status}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) => {
-                          e.stopPropagation();
-                          handleUpdateLeadStatus(lead.id, e.target.value);
-                        }}
-                      >
-                        <option value="new">New</option>
-                        <option value="contacted">Contacted</option>
-                        <option value="qualified">Qualified</option>
-                        <option value="proposal_sent">Proposal Sent</option>
-                        <option value="won">Won</option>
-                        <option value="lost">Lost</option>
-                      </select>
                     </div>
+                    <div className="text-xs text-slate-500 mb-2">{lead.phone}</div>
+                    {lead.budget > 0 && (
+                      <div className="text-sm font-semibold text-emerald-600">
+                        ${lead.budget.toLocaleString()}
+                      </div>
+                    )}
+                    <select
+                      className="w-full mt-3 text-xs px-2 py-1.5 border border-slate-300 rounded"
+                      value={lead.status}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={(e) => {
+                        e.stopPropagation();
+                        handleUpdateLeadStatus(lead.id, e.target.value);
+                      }}
+                      data-testid={`lead-status-${lead.id}`}
+                    >
+                      <option value="new">New</option>
+                      <option value="contacted">Contacted</option>
+                      <option value="qualified">Qualified</option>
+                      <option value="proposal_sent">Proposal Sent</option>
+                      <option value="won">Won</option>
+                      <option value="lost">Lost</option>
+                    </select>
                   </div>
-                </div>
-              ))
-            )}
+                ))}
+                <button
+                  onClick={() => setShowDialog(true)}
+                  className="w-full p-4 border-2 border-dashed border-slate-300 rounded-lg text-slate-500 hover:border-emerald-500 hover:text-emerald-600 transition-colors"
+                >
+                  + Add a deal
+                </button>
+              </div>
+            </div>
+
+            {/* Initial Contact Made Column */}
+            <div className="w-80 flex-shrink-0">
+              <div className="bg-gradient-to-br from-blue-400 to-blue-600 rounded-t-lg p-4 text-white">
+                <h3 className="font-bold text-lg">Initial Contact Made</h3>
+                <p className="text-sm opacity-90">{groupedLeads.contacted.length} deals</p>
+              </div>
+              <div className="bg-slate-100 p-3 space-y-3 min-h-[600px] rounded-b-lg" data-testid="column-contacted">
+                {groupedLeads.contacted.map((lead) => (
+                  <div
+                    key={lead.id}
+                    className="bg-white rounded-lg p-4 shadow-sm border border-slate-200 hover:shadow-md cursor-pointer transition-all"
+                    onClick={() => navigate(`/leads/${lead.id}`)}
+                    data-testid={`lead-card-${lead.id}`}
+                  >
+                    <h4 className="font-semibold text-slate-900 mb-2">{lead.name}</h4>
+                    <div className="flex items-center gap-2 text-xs text-slate-600 mb-2">
+                      <span className="flex items-center gap-1">
+                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+                        {lead.email}
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-500 mb-2">{lead.phone}</div>
+                    {lead.budget > 0 && (
+                      <div className="text-sm font-semibold text-blue-600">
+                        ${lead.budget.toLocaleString()}
+                      </div>
+                    )}
+                    <select
+                      className="w-full mt-3 text-xs px-2 py-1.5 border border-slate-300 rounded"
+                      value={lead.status}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={(e) => {
+                        e.stopPropagation();
+                        handleUpdateLeadStatus(lead.id, e.target.value);
+                      }}
+                      data-testid={`lead-status-${lead.id}`}
+                    >
+                      <option value="new">New</option>
+                      <option value="contacted">Contacted</option>
+                      <option value="qualified">Qualified</option>
+                      <option value="proposal_sent">Proposal Sent</option>
+                      <option value="won">Won</option>
+                      <option value="lost">Lost</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Plan Design Column */}
+            <div className="w-80 flex-shrink-0">
+              <div className="bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-t-lg p-4 text-white">
+                <h3 className="font-bold text-lg">Plan Design</h3>
+                <p className="text-sm opacity-90">{groupedLeads.qualified.length} deals</p>
+              </div>
+              <div className="bg-slate-100 p-3 space-y-3 min-h-[600px] rounded-b-lg" data-testid="column-qualified">
+                {groupedLeads.qualified.map((lead) => (
+                  <div
+                    key={lead.id}
+                    className="bg-white rounded-lg p-4 shadow-sm border border-slate-200 hover:shadow-md cursor-pointer transition-all"
+                    onClick={() => navigate(`/leads/${lead.id}`)}
+                    data-testid={`lead-card-${lead.id}`}
+                  >
+                    <h4 className="font-semibold text-slate-900 mb-2">{lead.name}</h4>
+                    <div className="flex items-center gap-2 text-xs text-slate-600 mb-2">
+                      <span className="flex items-center gap-1">
+                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+                        {lead.email}
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-500 mb-2">{lead.phone}</div>
+                    {lead.budget > 0 && (
+                      <div className="text-sm font-semibold text-yellow-600">
+                        ${lead.budget.toLocaleString()}
+                      </div>
+                    )}
+                    <select
+                      className="w-full mt-3 text-xs px-2 py-1.5 border border-slate-300 rounded"
+                      value={lead.status}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={(e) => {
+                        e.stopPropagation();
+                        handleUpdateLeadStatus(lead.id, e.target.value);
+                      }}
+                      data-testid={`lead-status-${lead.id}`}
+                    >
+                      <option value="new">New</option>
+                      <option value="contacted">Contacted</option>
+                      <option value="qualified">Qualified</option>
+                      <option value="proposal_sent">Proposal Sent</option>
+                      <option value="won">Won</option>
+                      <option value="lost">Lost</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Costing Presented Column */}
+            <div className="w-80 flex-shrink-0">
+              <div className="bg-gradient-to-br from-orange-400 to-orange-600 rounded-t-lg p-4 text-white">
+                <h3 className="font-bold text-lg">Costing Presented to Client</h3>
+                <p className="text-sm opacity-90">{groupedLeads.proposal_sent.length} deals</p>
+              </div>
+              <div className="bg-slate-100 p-3 space-y-3 min-h-[600px] rounded-b-lg" data-testid="column-proposal">
+                {groupedLeads.proposal_sent.map((lead) => (
+                  <div
+                    key={lead.id}
+                    className="bg-white rounded-lg p-4 shadow-sm border border-slate-200 hover:shadow-md cursor-pointer transition-all"
+                    onClick={() => navigate(`/leads/${lead.id}`)}
+                    data-testid={`lead-card-${lead.id}`}
+                  >
+                    <h4 className="font-semibold text-slate-900 mb-2">{lead.name}</h4>
+                    <div className="flex items-center gap-2 text-xs text-slate-600 mb-2">
+                      <span className="flex items-center gap-1">
+                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+                        {lead.email}
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-500 mb-2">{lead.phone}</div>
+                    {lead.budget > 0 && (
+                      <div className="text-sm font-semibold text-orange-600">
+                        ${lead.budget.toLocaleString()}
+                      </div>
+                    )}
+                    <select
+                      className="w-full mt-3 text-xs px-2 py-1.5 border border-slate-300 rounded"
+                      value={lead.status}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={(e) => {
+                        e.stopPropagation();
+                        handleUpdateLeadStatus(lead.id, e.target.value);
+                      }}
+                      data-testid={`lead-status-${lead.id}`}
+                    >
+                      <option value="new">New</option>
+                      <option value="contacted">Contacted</option>
+                      <option value="qualified">Qualified</option>
+                      <option value="proposal_sent">Proposal Sent</option>
+                      <option value="won">Won</option>
+                      <option value="lost">Lost</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Won Column */}
+            <div className="w-80 flex-shrink-0">
+              <div className="bg-gradient-to-br from-green-500 to-green-700 rounded-t-lg p-4 text-white">
+                <h3 className="font-bold text-lg">PPA Sign Up</h3>
+                <p className="text-sm opacity-90">{groupedLeads.won.length} deals</p>
+              </div>
+              <div className="bg-slate-100 p-3 space-y-3 min-h-[600px] rounded-b-lg" data-testid="column-won">
+                {groupedLeads.won.map((lead) => (
+                  <div
+                    key={lead.id}
+                    className="bg-white rounded-lg p-4 shadow-sm border border-slate-200 hover:shadow-md cursor-pointer transition-all"
+                    onClick={() => navigate(`/leads/${lead.id}`)}
+                    data-testid={`lead-card-${lead.id}`}
+                  >
+                    <h4 className="font-semibold text-slate-900 mb-2">{lead.name}</h4>
+                    <div className="flex items-center gap-2 text-xs text-slate-600 mb-2">
+                      <span className="flex items-center gap-1">
+                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+                        {lead.email}
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-500 mb-2">{lead.phone}</div>
+                    {lead.budget > 0 && (
+                      <div className="text-sm font-semibold text-green-600">
+                        ${lead.budget.toLocaleString()}
+                      </div>
+                    )}
+                    <select
+                      className="w-full mt-3 text-xs px-2 py-1.5 border border-slate-300 rounded"
+                      value={lead.status}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={(e) => {
+                        e.stopPropagation();
+                        handleUpdateLeadStatus(lead.id, e.target.value);
+                      }}
+                      data-testid={`lead-status-${lead.id}`}
+                    >
+                      <option value="new">New</option>
+                      <option value="contacted">Contacted</option>
+                      <option value="qualified">Qualified</option>
+                      <option value="proposal_sent">Proposal Sent</option>
+                      <option value="won">Won</option>
+                      <option value="lost">Lost</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Lost Column */}
+            <div className="w-80 flex-shrink-0">
+              <div className="bg-gradient-to-br from-slate-500 to-slate-700 rounded-t-lg p-4 text-white">
+                <h3 className="font-bold text-lg">Contracts/Prestart/Slab Down</h3>
+                <p className="text-sm opacity-90">{groupedLeads.lost.length} deals</p>
+              </div>
+              <div className="bg-slate-100 p-3 space-y-3 min-h-[600px] rounded-b-lg" data-testid="column-lost">
+                {groupedLeads.lost.map((lead) => (
+                  <div
+                    key={lead.id}
+                    className="bg-white rounded-lg p-4 shadow-sm border border-slate-200 hover:shadow-md cursor-pointer transition-all"
+                    onClick={() => navigate(`/leads/${lead.id}`)}
+                    data-testid={`lead-card-${lead.id}`}
+                  >
+                    <h4 className="font-semibold text-slate-900 mb-2">{lead.name}</h4>
+                    <div className="flex items-center gap-2 text-xs text-slate-600 mb-2">
+                      <span className="flex items-center gap-1">
+                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+                        {lead.email}
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-500 mb-2">{lead.phone}</div>
+                    {lead.budget > 0 && (
+                      <div className="text-sm font-semibold text-slate-600">
+                        ${lead.budget.toLocaleString()}
+                      </div>
+                    )}
+                    <select
+                      className="w-full mt-3 text-xs px-2 py-1.5 border border-slate-300 rounded"
+                      value={lead.status}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={(e) => {
+                        e.stopPropagation();
+                        handleUpdateLeadStatus(lead.id, e.target.value);
+                      }}
+                      data-testid={`lead-status-${lead.id}`}
+                    >
+                      <option value="new">New</option>
+                      <option value="contacted">Contacted</option>
+                      <option value="qualified">Qualified</option>
+                      <option value="proposal_sent">Proposal Sent</option>
+                      <option value="won">Won</option>
+                      <option value="lost">Lost</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
