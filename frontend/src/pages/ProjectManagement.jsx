@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { LayoutDashboard, FolderKanban, TrendingUp, LogOut, Plus, Menu, X } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, TrendingUp, LogOut, Plus, Menu, X, HardHat } from 'lucide-react';
 
 export default function ProjectManagement({ user, onLogout }) {
   const navigate = useNavigate();
