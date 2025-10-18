@@ -202,6 +202,63 @@ class VariationCreate(BaseModel):
     cost: float
     status: str = "pending"
 
+# Task Management Models
+class TaskChecklistItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    task_id: str
+    description: str
+    completed: bool = False
+    completed_by: Optional[str] = None
+    completed_at: Optional[datetime] = None
+
+class Task(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    project_id: str
+    lead_id: Optional[str] = None
+    sequence: int
+    name: str
+    category: str
+    department: str
+    assignee_id: Optional[str] = None
+    assignee_name: Optional[str] = None
+    status: str = "pending"  # pending, in_progress, completed
+    due_date: Optional[str] = None
+    checklist_items: List[str] = []  # List of checklist item descriptions
+    checklist_completed: List[bool] = []  # Parallel array of completion status
+    completed_at: Optional[datetime] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class TaskCreate(BaseModel):
+    project_id: str
+    lead_id: Optional[str] = None
+    sequence: int
+    name: str
+    category: str
+    department: str
+    assignee_id: Optional[str] = None
+    assignee_name: Optional[str] = None
+    checklist_items: List[str] = []
+    due_date: Optional[str] = None
+
+class TaskUpdate(BaseModel):
+    status: Optional[str] = None
+    assignee_id: Optional[str] = None
+    assignee_name: Optional[str] = None
+    checklist_completed: Optional[List[bool]] = None
+
+class Notification(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    type: str  # task_assigned, task_completed, task_overdue
+    title: str
+    message: str
+    link: Optional[str] = None
+    read: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 # Helper functions
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
