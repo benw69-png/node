@@ -841,7 +841,8 @@ async def update_checklist(task_id: str, checklist_completed: List[bool], curren
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
     
-    if task['assignee_id'] != current_user['id']:
+    # Allow admin to update any task, or assignee to update their own
+    if current_user['role'] != 'admin' and task['assignee_id'] != current_user['id']:
         raise HTTPException(status_code=403, detail="Not your task")
     
     await db.tasks.update_one({"id": task_id}, {"$set": {"checklist_completed": checklist_completed}})
