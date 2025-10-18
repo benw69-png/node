@@ -15,6 +15,9 @@ export default function WorkflowAdmin({ user, onLogout }) {
   const [allTasks, setAllTasks] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [selectedTask, setSelectedTask] = useState(null);
+  const [showTaskDialog, setShowTaskDialog] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     loadProjects();
