@@ -70,10 +70,12 @@ export default function CRMPage({ user, onLogout }) {
   const groupedLeads = {
     new: leads.filter(l => l.status === 'new'),
     contacted: leads.filter(l => l.status === 'contacted'),
+    plan_design: leads.filter(l => l.status === 'plan_design'),
     qualified: leads.filter(l => l.status === 'qualified'),
     proposal_sent: leads.filter(l => l.status === 'proposal_sent'),
     won: leads.filter(l => l.status === 'won'),
-    lost: leads.filter(l => l.status === 'lost')
+    lost: leads.filter(l => l.status === 'lost'),
+    completed: leads.filter(l => l.status === 'completed')
   };
 
   return (
