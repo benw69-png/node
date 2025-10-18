@@ -334,10 +334,10 @@ export default function CRMPage({ user, onLogout }) {
             <div className="w-80 flex-shrink-0">
               <div className="bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-t-lg p-4 text-white">
                 <h3 className="font-bold text-lg">Plan Design</h3>
-                <p className="text-sm opacity-90">{groupedLeads.qualified.length} deals</p>
+                <p className="text-sm opacity-90">{groupedLeads.plan_design.length} deals</p>
               </div>
-              <div className="bg-slate-100 p-3 space-y-3 min-h-[600px] rounded-b-lg" data-testid="column-qualified">
-                {groupedLeads.qualified.map((lead) => (
+              <div className="bg-slate-100 p-3 space-y-3 min-h-[600px] rounded-b-lg" data-testid="column-plan-design">
+                {groupedLeads.plan_design.map((lead) => (
                   <div
                     key={lead.id}
                     className="bg-white rounded-lg p-4 shadow-sm border border-slate-200 hover:shadow-md cursor-pointer transition-all"
