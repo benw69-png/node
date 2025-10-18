@@ -13,6 +13,7 @@ import CRMPage from '@/pages/CRMPage';
 import ProjectDetails from '@/pages/ProjectDetails';
 import TaskManagement from '@/pages/TaskManagement';
 import LeadDetails from '@/pages/LeadDetails';
+import WorkflowAdmin from '@/pages/WorkflowAdmin';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
