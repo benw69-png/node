@@ -11,6 +11,7 @@ import CustomerPortal from '@/pages/CustomerPortal';
 import FieldManagement from '@/pages/FieldManagement';
 import CRMPage from '@/pages/CRMPage';
 import ProjectDetails from '@/pages/ProjectDetails';
+import TaskManagement from '@/pages/TaskManagement';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
