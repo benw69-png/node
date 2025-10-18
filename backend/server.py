@@ -37,7 +37,7 @@ class User(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     email: EmailStr
     name: str
-    role: str  # admin, supervisor, subcontractor, customer
+    role: str  # admin, supervisor, subcontractor, customer, staff
     phone: Optional[str] = None
     company: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
