@@ -283,7 +283,11 @@ export default function CRMPage({ user, onLogout }) {
                         data-testid={`lead-status-select-${lead.id}`}
                         className="text-sm px-2 py-1 border border-slate-300 rounded"
                         value={lead.status}
-                        onChange={(e) => handleUpdateLeadStatus(lead.id, e.target.value)}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => {
+                          e.stopPropagation();
+                          handleUpdateLeadStatus(lead.id, e.target.value);
+                        }}
                       >
                         <option value="new">New</option>
                         <option value="contacted">Contacted</option>
