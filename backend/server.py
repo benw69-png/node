@@ -627,6 +627,10 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
     elif current_user['role'] == 'supervisor':
         stats['assigned_projects'] = await db.projects.count_documents({"supervisor_id": current_user['id']})
         stats['pending_inspections'] = await db.inspections.count_documents({"inspector_id": current_user['id'], "status": "pending_review"})
+    elif current_user['role'] == 'staff':
+        stats['my_tasks'] = await db.tasks.count_documents({"assignee_id": current_user['id']})
+        stats['pending_tasks'] = await db.tasks.count_documents({"assignee_id": current_user['id'], "status": "pending"})
+        stats['completed_tasks'] = await db.tasks.count_documents({"assignee_id": current_user['id'], "status": "completed"})
     
     return stats
 
