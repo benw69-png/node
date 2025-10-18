@@ -230,14 +230,106 @@ export default function WorkflowAdmin({ user, onLogout }) {
                 {/* Tasks by Phase */}
                 <div className="space-y-4" data-testid="workflow-phases">
                   {Object.keys(groupedTasks).length === 0 ? (
-                    <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 text-center">
-                      <p className="text-slate-500">No workflow started for this project yet</p>
+                    <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8">
+                      <h3 className="text-lg font-bold text-slate-900 mb-4">Complete Workflow Template (46 Tasks)</h3>
+                      <p className="text-slate-600 mb-4">This shows all tasks that will be assigned when you start the workflow.</p>
                       <Button
                         onClick={() => navigate(`/leads/${selectedProject.client_id}`)}
-                        className="mt-4"
+                        className="mb-6"
                       >
-                        Start Workflow
+                        Start Workflow for This Project
                       </Button>
+                      
+                      {/* Show all template tasks */}
+                      <div className="space-y-4">
+                        {[
+                          { phase: 'Lead Generation', start: 1, end: 3 },
+                          { phase: 'Design', start: 4, end: 10 },
+                          { phase: 'Estimating & Proposal', start: 11, end: 16 },
+                          { phase: 'Pre-Contract Setup', start: 17, end: 22 },
+                          { phase: 'Planning & Drawings', start: 23, end: 30 },
+                          { phase: 'Certifications', start: 31, end: 33 },
+                          { phase: 'Amendments', start: 34, end: 38 },
+                          { phase: 'Contract Preparation', start: 39, end: 45 },
+                          { phase: 'Client Handover', start: 46, end: 46 }
+                        ].map(({ phase, start, end }) => {
+                          const TASK_TEMPLATES = [
+                            {seq: 1, name: "New Lead - Information Entry", dept: "Sales", assignee: "Sales Consultant"},
+                            {seq: 2, name: "New Lead - Followup Call", dept: "Sales", assignee: "Sales Consultant"},
+                            {seq: 3, name: "New Lead - Initial Client Meeting", dept: "Sales", assignee: "Sales Consultant"},
+                            {seq: 4, name: "Initial Contact Made - Approve for Design", dept: "Administration", assignee: "Ben White"},
+                            {seq: 5, name: "Initial Contact Made - Submit for Design", dept: "Sales", assignee: "Sales Consultant"},
+                            {seq: 6, name: "Plan Design - Generate Design", dept: "Drafting", assignee: "Gary Henderson"},
+                            {seq: 7, name: "Plan Design Presented - Send Sketch to Client", dept: "Sales", assignee: "Sales Consultant"},
+                            {seq: 8, name: "Plan Design Presented - Log Sketch Amendments", dept: "Sales", assignee: "Sales Consultant"},
+                            {seq: 9, name: "Plan Design Presented - Update Sketch", dept: "Drafting", assignee: "Gary Henderson"},
+                            {seq: 10, name: "Plan Design Presented - Prepare for Estimating", dept: "Sales", assignee: "Sales Consultant"},
+                            {seq: 11, name: "In Estimating - Generate Estimate", dept: "Estimating", assignee: "Chris Pontin"},
+                            {seq: 12, name: "In Estimating - Price Check/Confirmation", dept: "Estimating", assignee: "Chris Pontin"},
+                            {seq: 13, name: "In Estimating - Generate Proposal", dept: "Estimating", assignee: "Chris Pontin"},
+                            {seq: 14, name: "Estimate Presented - Send Proposal to Client", dept: "Sales", assignee: "Sales Consultant"},
+                            {seq: 15, name: "Estimate Presented - Followup Call/Meeting", dept: "Sales", assignee: "Sales Consultant"},
+                            {seq: 16, name: "Estimate Presented - PPA Signing Meeting/Call", dept: "Sales", assignee: "Sales Consultant"},
+                            {seq: 17, name: "PPA Signed - PPA Deposit Received", dept: "Accounts", assignee: "Maureen van Aarde"},
+                            {seq: 18, name: "PPA Signed - Job specification & plan check", dept: "Contracts", assignee: "Mark van Aarde"},
+                            {seq: 19, name: "PPA Signed - Request DB4UD", dept: "Drafting", assignee: "Carl Anderson"},
+                            {seq: 20, name: "PPA Signed - Site Survey", dept: "Drafting", assignee: "Carl Anderson"},
+                            {seq: 21, name: "PPA Signed - Site Classification", dept: "Drafting", assignee: "Carl Anderson"},
+                            {seq: 22, name: "PPA Signed - DA/Planning Check", dept: "Drafting", assignee: "Carl Anderson"},
+                            {seq: 23, name: "In Planning - Assign Draftee", dept: "Drafting", assignee: "Carl Anderson"},
+                            {seq: 24, name: "In Planning - Prepare Planning Drawings", dept: "Drafting", assignee: "Draftee"},
+                            {seq: 25, name: "In Planning - Planning Drawings Checking", dept: "Drafting", assignee: "Carl Anderson"},
+                            {seq: 26, name: "Working Drawings - Assign Draftee", dept: "Drafting", assignee: "Carl Anderson"},
+                            {seq: 27, name: "Working Drawings - Prepare Drawings", dept: "Drafting", assignee: "Draftee"},
+                            {seq: 28, name: "Working Drawings - Checking", dept: "Drafting", assignee: "Carl Anderson"},
+                            {seq: 29, name: "In Planning - Planning/DA Approval Lodgement", dept: "Drafting", assignee: "Carl Anderson"},
+                            {seq: 30, name: "In Planning - Planning/DA Checked", dept: "Drafting", assignee: "Carl Anderson"},
+                            {seq: 31, name: "Drafting - Check/Order BAL Certification", dept: "Drafting", assignee: "Carl Anderson"},
+                            {seq: 32, name: "Drafting - Check/Order Noise Report", dept: "Drafting", assignee: "Carl Anderson"},
+                            {seq: 33, name: "Drafting - Order Energy Report", dept: "Drafting", assignee: "Carl Anderson"},
+                            {seq: 34, name: "Working Drawings - Demolition Notice", dept: "Sales", assignee: "Sales Consultant"},
+                            {seq: 35, name: "Pre Contract - Raise Amendments", dept: "Sales", assignee: "Sales Consultant"},
+                            {seq: 36, name: "Pre Contract - Submit Amendments for Signing", dept: "Sales", assignee: "Sales Consultant"},
+                            {seq: 37, name: "Pre Contract - Submit Amendments to Drafting", dept: "Sales", assignee: "Sales Consultant"},
+                            {seq: 38, name: "Pre Contract - Update Working Drawings", dept: "Drafting", assignee: "Carl Anderson"},
+                            {seq: 39, name: "Contracts In Progress - Request Siteworks Quotes", dept: "Contracts", assignee: "Mark van Aarde"},
+                            {seq: 40, name: "Contracts In Progress - Prepare Addenda", dept: "Contracts", assignee: "Mark van Aarde"},
+                            {seq: 41, name: "Contracts In Progress - Energy Upgrades", dept: "Contracts", assignee: "Mark van Aarde"},
+                            {seq: 42, name: "Contracts In Progress - BAL Upgrades", dept: "Contracts", assignee: "Mark van Aarde"},
+                            {seq: 43, name: "Contracts In Progress - Noise Upgrades", dept: "Contracts", assignee: "Mark van Aarde"},
+                            {seq: 44, name: "Contracts In Progress - Final Check", dept: "Contracts", assignee: "Mark van Aarde"},
+                            {seq: 45, name: "Contracts In Progress - Contracts Issued", dept: "Contracts", assignee: "Mark van Aarde"},
+                            {seq: 46, name: "Contracts In Progress - Prepare Client for Prestart", dept: "Sales", assignee: "Sales Consultant"}
+                          ];
+                          
+                          const phaseTasks = TASK_TEMPLATES.filter(t => t.seq >= start && t.seq <= end);
+                          
+                          return (
+                            <div key={phase} className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                              <h4 className="font-bold text-slate-900 mb-3">{phase}</h4>
+                              <div className="space-y-2">
+                                {phaseTasks.map(task => (
+                                  <div key={task.seq} className="bg-white rounded p-3 border border-slate-200 text-sm">
+                                    <div className="flex items-start justify-between">
+                                      <div className="flex-1">
+                                        <div className="font-semibold text-slate-900">{task.name}</div>
+                                        <div className="flex items-center gap-2 mt-1">
+                                          <Badge variant="outline" className="text-xs">Step {task.seq}</Badge>
+                                          <span className="text-xs text-slate-500">{task.dept}</span>
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center gap-2 mt-2 text-xs text-slate-600">
+                                      <User className="w-3 h-3" />
+                                      <span><strong>Will assign to:</strong> {task.assignee}</span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   ) : (
                     Object.entries(groupedTasks).map(([phase, tasks]) => {
