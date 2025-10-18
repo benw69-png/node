@@ -468,6 +468,93 @@ async def update_lead(lead_id: str, updates: dict, current_user: dict = Depends(
     await db.leads.update_one({"id": lead_id}, {"$set": updates})
     return {"success": True}
 
+# Lead Documents, Photos, Notes
+class LeadDocument(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    lead_id: str
+    name: str
+    type: str
+    content: str
+    uploaded_by_name: str
+    uploaded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class LeadPhoto(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    lead_id: str
+    caption: str
+    content: str
+    uploaded_by_name: str
+    uploaded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class LeadNote(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    lead_id: str
+    content: str
+    created_by_name: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+@api_router.post("/leads/documents")
+async def upload_lead_document(doc: dict, current_user: dict = Depends(get_current_user)):
+    doc_obj = LeadDocument(**doc)
+    doc_dict = doc_obj.model_dump()
+    doc_dict['uploaded_at'] = doc_dict['uploaded_at'].isoformat()
+    await db.lead_documents.insert_one(doc_dict)
+    return doc_obj
+
+@api_router.get("/leads/{lead_id}/documents")
+async def get_lead_documents(lead_id: str, current_user: dict = Depends(get_current_user)):
+    docs = await db.lead_documents.find({"lead_id": lead_id}, {"_id": 0}).to_list(1000)
+    for d in docs:
+        if isinstance(d.get('uploaded_at'), str):
+            d['uploaded_at'] = datetime.fromisoformat(d['uploaded_at'])
+    return docs
+
+@api_router.post("/leads/photos")
+async def upload_lead_photo(photo: dict, current_user: dict = Depends(get_current_user)):
+    photo_obj = LeadPhoto(**photo)
+    photo_dict = photo_obj.model_dump()
+    photo_dict['uploaded_at'] = photo_dict['uploaded_at'].isoformat()
+    await db.lead_photos.insert_one(photo_dict)
+    return photo_obj
+
+@api_router.get("/leads/{lead_id}/photos")
+async def get_lead_photos(lead_id: str, current_user: dict = Depends(get_current_user)):
+    photos = await db.lead_photos.find({"lead_id": lead_id}, {"_id": 0}).to_list(1000)
+    for p in photos:
+        if isinstance(p.get('uploaded_at'), str):
+            p['uploaded_at'] = datetime.fromisoformat(p['uploaded_at'])
+    return photos
+
+@api_router.post("/leads/notes")
+async def add_lead_note(note: dict, current_user: dict = Depends(get_current_user)):
+    note_obj = LeadNote(**note)
+    note_dict = note_obj.model_dump()
+    note_dict['created_at'] = note_dict['created_at'].isoformat()
+    await db.lead_notes.insert_one(note_dict)
+    return note_obj
+
+@api_router.get("/leads/{lead_id}/notes")
+async def get_lead_notes(lead_id: str, current_user: dict = Depends(get_current_user)):
+    notes = await db.lead_notes.find({"lead_id": lead_id}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    for n in notes:
+        if isinstance(n.get('created_at'), str):
+            n['created_at'] = datetime.fromisoformat(n['created_at'])
+    return notes
+
+@api_router.get("/tasks/lead/{lead_id}")
+async def get_lead_tasks(lead_id: str, current_user: dict = Depends(get_current_user)):
+    """Get all tasks for a lead"""
+    tasks = await db.tasks.find({"lead_id": lead_id}, {"_id": 0}).to_list(1000)
+    for t in tasks:
+        if isinstance(t.get('created_at'), str):
+            t['created_at'] = datetime.fromisoformat(t['created_at'])
+        if isinstance(t.get('completed_at'), str):
+            t['completed_at'] = datetime.fromisoformat(t['completed_at'])
+    return sorted(tasks, key=lambda x: x.get('sequence', 999))
+
 # Selection routes
 @api_router.post("/selections", response_model=Selection)
 async def create_selection(selection_input: SelectionCreate, current_user: dict = Depends(get_current_user)):
