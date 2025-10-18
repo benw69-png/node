@@ -85,6 +85,47 @@ export default function WorkflowAdmin({ user, onLogout }) {
   const completedTasks = allTasks.filter(t => t.status === 'completed').length;
   const overallProgress = allTasks.length > 0 ? Math.round((completedTasks / allTasks.length) * 100) : 0;
 
+  const handleChecklistToggle = async (taskId, index, currentChecklist) => {
+    const newChecklist = [...currentChecklist];
+    newChecklist[index] = !newChecklist[index];
+    
+    try {
+      await api.put(`/tasks/${taskId}/checklist`, newChecklist);
+      await loadProjectTasks(selectedProject.id);
+      if (selectedTask && selectedTask.id === taskId) {
+        setSelectedTask({ ...selectedTask, checklist_completed: newChecklist });
+      }
+      toast.success('Checklist updated');
+    } catch (error) {
+      toast.error('Failed to update checklist');
+    }
+  };
+
+  const handleCompleteTask = async (taskId) => {
+    const task = allTasks.find(t => t.id === taskId) || selectedTask;
+    
+    // Check if all checklist items are completed
+    if (task.checklist_items && task.checklist_items.length > 0) {
+      const allCompleted = task.checklist_completed.every(item => item === true);
+      if (!allCompleted) {
+        toast.error('Please complete all checklist items first');
+        return;
+      }
+    }
+    
+    setLoading(true);
+    try {
+      await api.post(`/tasks/${taskId}/complete`);
+      toast.success('Task completed! Next task has been assigned.');
+      setShowTaskDialog(false);
+      setSelectedTask(null);
+      await loadProjectTasks(selectedProject.id);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to complete task');
+    }
+    setLoading(false);
+  };
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Mobile Menu Button */}
