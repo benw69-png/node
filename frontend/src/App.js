@@ -123,6 +123,10 @@ function App() {
             path="/leads/:leadId"
             element={user && user.role === 'admin' ? <LeadDetails user={user} onLogout={handleLogout} /> : <Navigate to="/" />}
           />
+          <Route
+            path="/workflow-admin"
+            element={user && user.role === 'admin' ? <WorkflowAdmin user={user} onLogout={handleLogout} /> : <Navigate to="/" />}
+          />
         </Routes>
       </BrowserRouter>
     </div>
