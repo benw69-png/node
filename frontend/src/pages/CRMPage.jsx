@@ -259,11 +259,13 @@ export default function CRMPage({ user, onLogout }) {
                       }}
                       data-testid={`lead-status-${lead.id}`}
                     >
-                      <option value="new">New</option>
-                      <option value="contacted">Contacted</option>
+                      <option value="new">New Lead</option>
+                      <option value="contacted">Initial Contact Made</option>
+                      <option value="plan_design">Plan Design</option>
                       <option value="qualified">Qualified</option>
-                      <option value="proposal_sent">Proposal Sent</option>
-                      <option value="won">Won</option>
+                      <option value="proposal_sent">Costing Presented</option>
+                      <option value="won">PPA Sign Up</option>
+                      <option value="completed">Contracts/Prestart/Slab Down</option>
                       <option value="lost">Lost</option>
                     </select>
                   </div>
@@ -314,11 +316,13 @@ export default function CRMPage({ user, onLogout }) {
                       }}
                       data-testid={`lead-status-${lead.id}`}
                     >
-                      <option value="new">New</option>
-                      <option value="contacted">Contacted</option>
+                      <option value="new">New Lead</option>
+                      <option value="contacted">Initial Contact Made</option>
+                      <option value="plan_design">Plan Design</option>
                       <option value="qualified">Qualified</option>
-                      <option value="proposal_sent">Proposal Sent</option>
-                      <option value="won">Won</option>
+                      <option value="proposal_sent">Costing Presented</option>
+                      <option value="won">PPA Sign Up</option>
+                      <option value="completed">Contracts/Prestart/Slab Down</option>
                       <option value="lost">Lost</option>
                     </select>
                   </div>
@@ -363,11 +367,13 @@ export default function CRMPage({ user, onLogout }) {
                       }}
                       data-testid={`lead-status-${lead.id}`}
                     >
-                      <option value="new">New</option>
-                      <option value="contacted">Contacted</option>
+                      <option value="new">New Lead</option>
+                      <option value="contacted">Initial Contact Made</option>
+                      <option value="plan_design">Plan Design</option>
                       <option value="qualified">Qualified</option>
-                      <option value="proposal_sent">Proposal Sent</option>
-                      <option value="won">Won</option>
+                      <option value="proposal_sent">Costing Presented</option>
+                      <option value="won">PPA Sign Up</option>
+                      <option value="completed">Contracts/Prestart/Slab Down</option>
                       <option value="lost">Lost</option>
                     </select>
                   </div>
@@ -412,11 +418,13 @@ export default function CRMPage({ user, onLogout }) {
                       }}
                       data-testid={`lead-status-${lead.id}`}
                     >
-                      <option value="new">New</option>
-                      <option value="contacted">Contacted</option>
+                      <option value="new">New Lead</option>
+                      <option value="contacted">Initial Contact Made</option>
+                      <option value="plan_design">Plan Design</option>
                       <option value="qualified">Qualified</option>
-                      <option value="proposal_sent">Proposal Sent</option>
-                      <option value="won">Won</option>
+                      <option value="proposal_sent">Costing Presented</option>
+                      <option value="won">PPA Sign Up</option>
+                      <option value="completed">Contracts/Prestart/Slab Down</option>
                       <option value="lost">Lost</option>
                     </select>
                   </div>
@@ -461,11 +469,13 @@ export default function CRMPage({ user, onLogout }) {
                       }}
                       data-testid={`lead-status-${lead.id}`}
                     >
-                      <option value="new">New</option>
-                      <option value="contacted">Contacted</option>
+                      <option value="new">New Lead</option>
+                      <option value="contacted">Initial Contact Made</option>
+                      <option value="plan_design">Plan Design</option>
                       <option value="qualified">Qualified</option>
-                      <option value="proposal_sent">Proposal Sent</option>
-                      <option value="won">Won</option>
+                      <option value="proposal_sent">Costing Presented</option>
+                      <option value="won">PPA Sign Up</option>
+                      <option value="completed">Contracts/Prestart/Slab Down</option>
                       <option value="lost">Lost</option>
                     </select>
                   </div>
@@ -510,11 +520,13 @@ export default function CRMPage({ user, onLogout }) {
                       }}
                       data-testid={`lead-status-${lead.id}`}
                     >
-                      <option value="new">New</option>
-                      <option value="contacted">Contacted</option>
+                      <option value="new">New Lead</option>
+                      <option value="contacted">Initial Contact Made</option>
+                      <option value="plan_design">Plan Design</option>
                       <option value="qualified">Qualified</option>
-                      <option value="proposal_sent">Proposal Sent</option>
-                      <option value="won">Won</option>
+                      <option value="proposal_sent">Costing Presented</option>
+                      <option value="won">PPA Sign Up</option>
+                      <option value="completed">Contracts/Prestart/Slab Down</option>
                       <option value="lost">Lost</option>
                     </select>
                   </div>
