@@ -102,6 +102,10 @@ export default function CRMPage({ user, onLogout }) {
             <FolderKanban className="w-5 h-5" />
             Projects
           </a>
+          <a href="/workflow-admin" className="sidebar-item" data-testid="nav-workflow">
+            <HardHat className="w-5 h-5" />
+            Workflow Admin
+          </a>
           <a href="/crm" className="sidebar-item active" data-testid="nav-crm">
             <TrendingUp className="w-5 h-5" />
             CRM & Leads
