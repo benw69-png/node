@@ -547,7 +547,13 @@ async def get_lead_notes(lead_id: str, current_user: dict = Depends(get_current_
 @api_router.get("/tasks/lead/{lead_id}")
 async def get_lead_tasks(lead_id: str, current_user: dict = Depends(get_current_user)):
     """Get all tasks for a lead"""
-    tasks = await db.tasks.find({"lead_id": lead_id}, {"_id": 0}).to_list(1000)
+    query = {"lead_id": lead_id}
+    
+    # Staff users can only see their own tasks
+    if current_user['role'] == 'staff':
+        query["assignee_id"] = current_user['id']
+    
+    tasks = await db.tasks.find(query, {"_id": 0}).to_list(1000)
     for t in tasks:
         if isinstance(t.get('created_at'), str):
             t['created_at'] = datetime.fromisoformat(t['created_at'])
