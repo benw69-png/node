@@ -101,3 +101,62 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Implement delete project functionality restricted to Admin users only. Delete button should appear in both Project Management page (in project list) and Project Details page. When deleting, show confirmation dialog and delete all associated data including tasks, leads, milestones, documents, photos, notes, and notifications."
+
+backend:
+  - task: "Delete project endpoint with admin role check"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Updated delete_project endpoint at line 381-422 to include comprehensive cascading deletion. Now deletes: project, milestones, documents, inspections, selections, variations, tasks, and for all associated lead_ids it also deletes lead_documents, lead_photos, lead_notes. Also deletes notifications related to the project. Admin role check already in place (line 384-385)."
+
+frontend:
+  - task: "Add delete button in ProjectManagement.jsx with confirmation"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/ProjectManagement.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Added Trash2 icon import, handleDeleteProject function with window.confirm dialog. Added delete button in project cards (visible only for admin role). Button includes stopPropagation to prevent navigation when clicking delete. Shows appropriate error messages for permissions."
+
+  - task: "Add delete button in ProjectDetails.jsx with confirmation"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/ProjectDetails.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Added Trash2 icon import, handleDeleteProject function with window.confirm dialog. Added delete button in project header next to status badge (visible only for admin role). After successful deletion, navigates back to project-management page. Shows appropriate error messages for permissions."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 0
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Delete project endpoint with admin role check"
+    - "Add delete button in ProjectManagement.jsx with confirmation"
+    - "Add delete button in ProjectDetails.jsx with confirmation"
+  stuck_tasks: []
+  test_all: true
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Implemented delete project functionality. Backend endpoint enhanced to cascade delete all associated data (milestones, documents, inspections, selections, variations, tasks, lead_documents, lead_photos, lead_notes, notifications). Frontend buttons added to both ProjectManagement and ProjectDetails pages with confirmation dialogs. Ready for backend testing first, then frontend testing."
