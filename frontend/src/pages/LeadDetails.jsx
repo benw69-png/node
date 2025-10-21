@@ -237,6 +237,20 @@ export default function LeadDetails({ user, onLogout }) {
                         <div className="font-semibold text-blue-600">${lead.budget.toLocaleString()}</div>
                       </div>
                     )}
+                    {lead.address && (
+                      <div>
+                        <div className="text-sm text-slate-600 mb-1">Address</div>
+                        <div className="font-semibold text-slate-900">{lead.address}</div>
+                      </div>
+                    )}
+                    {lead.job_type && (
+                      <div>
+                        <div className="text-sm text-slate-600 mb-1">Job Type</div>
+                        <div className="font-semibold text-slate-900">
+                          {lead.job_type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                        </div>
+                      </div>
+                    )}
                   </div>
                   {lead.notes && (
                     <div className="mt-4">
