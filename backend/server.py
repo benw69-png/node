@@ -177,6 +177,17 @@ class LeadCreate(BaseModel):
     job_type: Optional[str] = None
     sales_rep: Optional[str] = None
 
+class JobType(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    display_name: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class JobTypeCreate(BaseModel):
+    name: str
+    display_name: str
+
 class Selection(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
