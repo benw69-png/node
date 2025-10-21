@@ -434,6 +434,340 @@ class ConstructionManagementTester:
             else:
                 self.log_test("Get users - customer (should fail)", False, f"Expected 403, got {status}")
 
+    def test_delete_project_functionality(self):
+        """Test delete project functionality with comprehensive cascading deletion"""
+        print("\n🔍 Testing Delete Project Functionality...")
+        
+        if 'admin' not in self.tokens:
+            print("⚠️ Skipping delete project tests - no admin token")
+            return
+
+        # First, create a comprehensive test project with all associated data
+        print("  📝 Setting up test project with associated data...")
+        
+        # Create a test project for deletion
+        project_data = {
+            "name": "Test Project for Deletion",
+            "client_id": self.users['customer']['id'] if 'customer' in self.users else "test-client-id",
+            "client_name": "Test Client for Deletion",
+            "address": "456 Delete Street, Test City",
+            "status": "in_progress",
+            "start_date": "2025-01-01",
+            "end_date": "2025-06-30",
+            "budget": 300000,
+            "supervisor_id": self.users.get('supervisor', {}).get('id', ''),
+            "supervisor_name": self.users.get('supervisor', {}).get('name', ''),
+            "description": "Test project specifically for deletion testing"
+        }
+        
+        success, project_response, status = self.make_request('POST', 'projects', project_data, 
+                                                            token=self.tokens['admin'], expected_status=200)
+        if not success or 'id' not in project_response:
+            self.log_test("Setup test project for deletion", False, f"Status: {status}, Response: {project_response}")
+            return
+        
+        test_project_id = project_response['id']
+        self.log_test("Setup test project for deletion", True)
+
+        # Create associated data for comprehensive deletion testing
+        associated_data_created = 0
+
+        # Create milestone
+        milestone_data = {
+            "project_id": test_project_id,
+            "name": "Test Milestone for Deletion",
+            "due_date": "2025-03-01",
+            "status": "pending",
+            "notes": "Test milestone to be deleted"
+        }
+        success, milestone_response, _ = self.make_request('POST', 'milestones', milestone_data, 
+                                                        token=self.tokens['admin'], expected_status=200)
+        if success:
+            associated_data_created += 1
+
+        # Create document
+        doc_data = {
+            "project_id": test_project_id,
+            "name": "Test Document for Deletion",
+            "type": "plan",
+            "content": "data:text/plain;base64,VGVzdCBkb2N1bWVudCBmb3IgZGVsZXRpb24=",
+            "uploaded_by_name": "Test User"
+        }
+        success, doc_response, _ = self.make_request('POST', 'documents', doc_data, 
+                                                   token=self.tokens['admin'], expected_status=200)
+        if success:
+            associated_data_created += 1
+
+        # Create inspection
+        inspection_data = {
+            "project_id": test_project_id,
+            "inspector_name": "Test Inspector for Deletion",
+            "date": "2025-01-20",
+            "status": "pending_review",
+            "notes": "Test inspection to be deleted",
+            "photos": []
+        }
+        success, inspection_response, _ = self.make_request('POST', 'inspections', inspection_data, 
+                                                          token=self.tokens['admin'], expected_status=200)
+        if success:
+            associated_data_created += 1
+
+        # Create selection
+        selection_data = {
+            "project_id": test_project_id,
+            "category": "fixtures",
+            "item": "Test Fixture for Deletion",
+            "status": "pending",
+            "notes": "Test selection to be deleted"
+        }
+        success, selection_response, _ = self.make_request('POST', 'selections', selection_data, 
+                                                         token=self.tokens['customer'] if 'customer' in self.tokens else self.tokens['admin'], 
+                                                         expected_status=200)
+        if success:
+            associated_data_created += 1
+
+        # Create variation
+        variation_data = {
+            "project_id": test_project_id,
+            "description": "Test variation for deletion",
+            "cost": 5000,
+            "status": "pending"
+        }
+        success, variation_response, _ = self.make_request('POST', 'variations', variation_data, 
+                                                         token=self.tokens['admin'], expected_status=200)
+        if success:
+            associated_data_created += 1
+
+        # Create lead and associated lead data
+        lead_data = {
+            "name": "Test Lead for Deletion",
+            "email": "testlead@deletion.com",
+            "phone": "+1234567890",
+            "status": "new",
+            "source": "Test",
+            "notes": "Test lead for deletion testing",
+            "budget": 100000
+        }
+        success, lead_response, _ = self.make_request('POST', 'leads', lead_data, 
+                                                    token=self.tokens['admin'], expected_status=200)
+        lead_id = None
+        if success and 'id' in lead_response:
+            lead_id = lead_response['id']
+            associated_data_created += 1
+
+            # Create lead documents, photos, notes if lead was created successfully
+            if lead_id:
+                # Lead document
+                lead_doc_data = {
+                    "lead_id": lead_id,
+                    "name": "Test Lead Document",
+                    "type": "contract",
+                    "content": "data:text/plain;base64,VGVzdCBsZWFkIGRvY3VtZW50",
+                    "uploaded_by_name": "Test User"
+                }
+                success, _, _ = self.make_request('POST', 'leads/documents', lead_doc_data, 
+                                                token=self.tokens['admin'], expected_status=200)
+                if success:
+                    associated_data_created += 1
+
+                # Lead photo
+                lead_photo_data = {
+                    "lead_id": lead_id,
+                    "caption": "Test Lead Photo",
+                    "content": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwA/8A==",
+                    "uploaded_by_name": "Test User"
+                }
+                success, _, _ = self.make_request('POST', 'leads/photos', lead_photo_data, 
+                                                token=self.tokens['admin'], expected_status=200)
+                if success:
+                    associated_data_created += 1
+
+                # Lead note
+                lead_note_data = {
+                    "lead_id": lead_id,
+                    "content": "Test lead note for deletion",
+                    "created_by_name": "Test User"
+                }
+                success, _, _ = self.make_request('POST', 'leads/notes', lead_note_data, 
+                                                token=self.tokens['admin'], expected_status=200)
+                if success:
+                    associated_data_created += 1
+
+        print(f"  ✅ Created {associated_data_created} associated data items")
+
+        # Now test the actual delete functionality
+
+        # 1. Test admin role check - admin should succeed
+        print("  🔐 Testing admin role authorization...")
+        success, response, status = self.make_request('DELETE', f'projects/{test_project_id}', 
+                                                    token=self.tokens['admin'], expected_status=200)
+        if success and response.get('success') == True:
+            self.log_test("Delete project - admin authorization", True)
+            
+            # Verify success message
+            if 'message' in response and 'deleted successfully' in response['message']:
+                self.log_test("Delete project - success message format", True)
+            else:
+                self.log_test("Delete project - success message format", False, f"Unexpected message: {response.get('message', 'No message')}")
+        else:
+            self.log_test("Delete project - admin authorization", False, f"Status: {status}, Response: {response}")
+            return  # If delete failed, skip cascading tests
+
+        # 2. Verify project is actually deleted
+        print("  🔍 Verifying project deletion...")
+        success, response, status = self.make_request('GET', f'projects/{test_project_id}', 
+                                                    token=self.tokens['admin'], expected_status=404)
+        if status == 404:
+            self.log_test("Verify project deleted", True)
+        else:
+            self.log_test("Verify project deleted", False, f"Expected 404, got {status}")
+
+        # 3. Verify cascading deletion by checking associated data
+        print("  🗑️ Verifying cascading deletion...")
+        
+        # Check milestones deleted
+        success, response, status = self.make_request('GET', f'milestones/{test_project_id}', 
+                                                    token=self.tokens['admin'])
+        if success and isinstance(response, list) and len(response) == 0:
+            self.log_test("Cascading deletion - milestones", True)
+        else:
+            self.log_test("Cascading deletion - milestones", False, f"Milestones still exist: {len(response) if isinstance(response, list) else 'Error'}")
+
+        # Check documents deleted
+        success, response, status = self.make_request('GET', f'documents/{test_project_id}', 
+                                                    token=self.tokens['admin'])
+        if success and isinstance(response, list) and len(response) == 0:
+            self.log_test("Cascading deletion - documents", True)
+        else:
+            self.log_test("Cascading deletion - documents", False, f"Documents still exist: {len(response) if isinstance(response, list) else 'Error'}")
+
+        # Check inspections deleted
+        success, response, status = self.make_request('GET', f'inspections/{test_project_id}', 
+                                                    token=self.tokens['admin'])
+        if success and isinstance(response, list) and len(response) == 0:
+            self.log_test("Cascading deletion - inspections", True)
+        else:
+            self.log_test("Cascading deletion - inspections", False, f"Inspections still exist: {len(response) if isinstance(response, list) else 'Error'}")
+
+        # Check selections deleted
+        success, response, status = self.make_request('GET', f'selections/{test_project_id}', 
+                                                    token=self.tokens['admin'])
+        if success and isinstance(response, list) and len(response) == 0:
+            self.log_test("Cascading deletion - selections", True)
+        else:
+            self.log_test("Cascading deletion - selections", False, f"Selections still exist: {len(response) if isinstance(response, list) else 'Error'}")
+
+        # Check variations deleted
+        success, response, status = self.make_request('GET', f'variations/{test_project_id}', 
+                                                    token=self.tokens['admin'])
+        if success and isinstance(response, list) and len(response) == 0:
+            self.log_test("Cascading deletion - variations", True)
+        else:
+            self.log_test("Cascading deletion - variations", False, f"Variations still exist: {len(response) if isinstance(response, list) else 'Error'}")
+
+        # Verify lead documents, photos, notes deleted (if lead was created)
+        if lead_id:
+            success, response, status = self.make_request('GET', f'leads/{lead_id}/documents', 
+                                                        token=self.tokens['admin'])
+            if success and isinstance(response, list) and len(response) == 0:
+                self.log_test("Cascading deletion - lead documents", True)
+            else:
+                self.log_test("Cascading deletion - lead documents", False, f"Lead documents still exist: {len(response) if isinstance(response, list) else 'Error'}")
+
+            success, response, status = self.make_request('GET', f'leads/{lead_id}/photos', 
+                                                        token=self.tokens['admin'])
+            if success and isinstance(response, list) and len(response) == 0:
+                self.log_test("Cascading deletion - lead photos", True)
+            else:
+                self.log_test("Cascading deletion - lead photos", False, f"Lead photos still exist: {len(response) if isinstance(response, list) else 'Error'}")
+
+            success, response, status = self.make_request('GET', f'leads/{lead_id}/notes', 
+                                                        token=self.tokens['admin'])
+            if success and isinstance(response, list) and len(response) == 0:
+                self.log_test("Cascading deletion - lead notes", True)
+            else:
+                self.log_test("Cascading deletion - lead notes", False, f"Lead notes still exist: {len(response) if isinstance(response, list) else 'Error'}")
+
+        # Now test error conditions and authorization
+        print("  🚫 Testing error conditions...")
+
+        # 4. Test non-admin user cannot delete (using customer if available)
+        if 'customer' in self.tokens:
+            # Create another test project for non-admin test
+            test_project_data = {
+                "name": "Test Project for Non-Admin Delete",
+                "client_id": self.users['customer']['id'],
+                "client_name": "Test Client",
+                "address": "789 Test Street",
+                "status": "planning",
+                "budget": 100000
+            }
+            success, project_response, _ = self.make_request('POST', 'projects', test_project_data, 
+                                                          token=self.tokens['admin'], expected_status=200)
+            if success and 'id' in project_response:
+                non_admin_project_id = project_response['id']
+                
+                success, response, status = self.make_request('DELETE', f'projects/{non_admin_project_id}', 
+                                                            token=self.tokens['customer'], expected_status=403)
+                if status == 403:
+                    self.log_test("Delete project - non-admin forbidden", True)
+                else:
+                    self.log_test("Delete project - non-admin forbidden", False, f"Expected 403, got {status}")
+                
+                # Clean up the test project
+                self.make_request('DELETE', f'projects/{non_admin_project_id}', 
+                                token=self.tokens['admin'], expected_status=200)
+
+        # 5. Test invalid token
+        print("  🔑 Testing invalid token...")
+        # Create another test project for invalid token test
+        test_project_data = {
+            "name": "Test Project for Invalid Token",
+            "client_id": "test-client",
+            "client_name": "Test Client",
+            "address": "999 Test Street",
+            "status": "planning",
+            "budget": 50000
+        }
+        success, project_response, _ = self.make_request('POST', 'projects', test_project_data, 
+                                                      token=self.tokens['admin'], expected_status=200)
+        if success and 'id' in project_response:
+            invalid_token_project_id = project_response['id']
+            
+            success, response, status = self.make_request('DELETE', f'projects/{invalid_token_project_id}', 
+                                                        token='invalid-token-12345', expected_status=401)
+            if status == 401:
+                self.log_test("Delete project - invalid token", True)
+            else:
+                self.log_test("Delete project - invalid token", False, f"Expected 401, got {status}")
+            
+            # Clean up
+            self.make_request('DELETE', f'projects/{invalid_token_project_id}', 
+                            token=self.tokens['admin'], expected_status=200)
+
+        # 6. Test deleting non-existent project
+        print("  🔍 Testing non-existent project...")
+        fake_project_id = "non-existent-project-id-12345"
+        success, response, status = self.make_request('DELETE', f'projects/{fake_project_id}', 
+                                                    token=self.tokens['admin'], expected_status=404)
+        if status == 404:
+            self.log_test("Delete project - non-existent project", True)
+        else:
+            self.log_test("Delete project - non-existent project", False, f"Expected 404, got {status}")
+
+        # 7. Test invalid project ID format
+        print("  📝 Testing invalid project ID format...")
+        invalid_project_id = "invalid/project/id"
+        success, response, status = self.make_request('DELETE', f'projects/{invalid_project_id}', 
+                                                    token=self.tokens['admin'], expected_status=404)
+        # Note: This might return 404 or 400 depending on how the server handles invalid IDs
+        if status in [400, 404]:
+            self.log_test("Delete project - invalid project ID format", True)
+        else:
+            self.log_test("Delete project - invalid project ID format", False, f"Expected 400 or 404, got {status}")
+
+        print("  ✅ Delete project functionality testing completed")
+
     def run_all_tests(self):
         """Run all backend tests"""
         print("🚀 Starting Construction Management Backend API Tests")
