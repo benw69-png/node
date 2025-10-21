@@ -370,8 +370,10 @@ export default function ProjectDetails({ user, onLogout }) {
                         )}
                         
                         {milestone.status !== 'completed' && (isAdmin || isSupervisor) && (
-                          <div className="flex gap-2 mt-3">
-                            <div className="flex-1">
+                          <div className="space-y-3 mt-3 pt-3 border-t border-slate-200">
+                            {/* Ordered/Booked For Section */}
+                            <div>
+                              <Label className="text-sm text-slate-700 mb-1">Ordered/Booked For</Label>
                               <Input
                                 type="date"
                                 value={milestone.ordered_booked_for || ''}
@@ -387,24 +389,26 @@ export default function ProjectDetails({ user, onLogout }) {
                                 className="text-sm"
                                 data-testid={`ordered-date-${milestone.id}`}
                               />
-                              <label className="text-xs text-slate-500 mt-1">Ordered/Booked For</label>
                             </div>
-                            <Button
-                              onClick={async () => {
-                                try {
-                                  await api.post(`/milestones/${milestone.id}/complete`);
-                                  toast.success('Task completed! Progress updated.');
-                                  loadProjectData();
-                                } catch (error) {
-                                  toast.error('Failed to complete task');
-                                }
-                              }}
-                              size="sm"
-                              className="bg-green-600 hover:bg-green-700 self-start"
-                              data-testid={`complete-milestone-${milestone.id}`}
-                            >
-                              Mark Complete
-                            </Button>
+                            
+                            {/* Complete Task Section */}
+                            <div className="pt-2">
+                              <Button
+                                onClick={async () => {
+                                  try {
+                                    await api.post(`/milestones/${milestone.id}/complete`);
+                                    toast.success('Task completed! Progress updated.');
+                                    loadProjectData();
+                                  } catch (error) {
+                                    toast.error('Failed to complete task');
+                                  }
+                                }}
+                                className="w-full bg-green-600 hover:bg-green-700"
+                                data-testid={`complete-milestone-${milestone.id}`}
+                              >
+                                ✓ Mark Task as Complete
+                              </Button>
+                            </div>
                           </div>
                         )}
                         
