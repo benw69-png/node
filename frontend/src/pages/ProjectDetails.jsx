@@ -225,7 +225,7 @@ export default function ProjectDetails({ user, onLogout }) {
         {/* Tabs */}
         <Tabs defaultValue="milestones" className="w-full">
           <TabsList className="bg-white border border-slate-200 p-1 rounded-lg mb-6">
-            <TabsTrigger value="milestones" data-testid="tab-milestones">Milestones</TabsTrigger>
+            <TabsTrigger value="milestones" data-testid="tab-milestones">Onsite Task</TabsTrigger>
             <TabsTrigger value="documents" data-testid="tab-documents">Documents</TabsTrigger>
             {(isAdmin || isSupervisor) && <TabsTrigger value="inspections" data-testid="tab-inspections">Inspections</TabsTrigger>}
             {isCustomer && <TabsTrigger value="selections" data-testid="tab-selections">Selections</TabsTrigger>}
