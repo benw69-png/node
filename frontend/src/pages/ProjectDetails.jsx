@@ -247,7 +247,7 @@ export default function ProjectDetails({ user, onLogout }) {
                     </DialogTrigger>
                     <DialogContent>
                       <DialogHeader>
-                        <DialogTitle>Create Milestone</DialogTitle>
+                        <DialogTitle>Create Onsite Task</DialogTitle>
                       </DialogHeader>
                       <form onSubmit={handleCreateMilestone} className="space-y-4 mt-4">
                         <div>
