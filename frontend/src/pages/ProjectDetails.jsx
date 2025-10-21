@@ -237,8 +237,27 @@ export default function ProjectDetails({ user, onLogout }) {
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-bold text-slate-900">Onsite Tasks</h2>
-                {(isAdmin || isSupervisor) && (
-                  <Dialog open={showMilestoneDialog} onOpenChange={setShowMilestoneDialog}>
+                <div className="flex gap-2">
+                  {milestones.length === 0 && (isAdmin || isSupervisor) && (
+                    <Button 
+                      onClick={async () => {
+                        try {
+                          await api.post(`/projects/${projectId}/apply-timeline?template_name=Double Storey 2025`);
+                          toast.success('Applied Double Storey timeline - 151 tasks created!');
+                          loadProjectData();
+                        } catch (error) {
+                          toast.error('Failed to apply timeline');
+                        }
+                      }}
+                      variant="outline"
+                      size="sm"
+                      data-testid="apply-timeline-button"
+                    >
+                      Apply Double Storey Timeline (151 tasks)
+                    </Button>
+                  )}
+                  {(isAdmin || isSupervisor) && (
+                    <Dialog open={showMilestoneDialog} onOpenChange={setShowMilestoneDialog}>
                     <DialogTrigger asChild>
                       <Button size="sm" data-testid="add-milestone-button">
                         <Plus className="w-4 h-4 mr-2" />
