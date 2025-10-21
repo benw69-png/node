@@ -254,15 +254,30 @@ export default function PresiteJobDetails({ user, onLogout }) {
                     {tasks.map((task) => (
                       <div
                         key={task.id}
-                        className="flex items-center justify-between p-4 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
+                        className="flex items-start justify-between p-4 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
                       >
-                        <div className="flex items-center gap-3 flex-1">
-                          {getTaskIcon(task.status)}
+                        <div className="flex items-start gap-3 flex-1">
+                          <div className="mt-1">
+                            {getTaskIcon(task.status)}
+                          </div>
                           <div className="flex-1">
                             <div className="font-medium text-slate-900">{task.name}</div>
                             {task.completed_date && (
-                              <div className="text-sm text-slate-500">
+                              <div className="text-sm text-slate-500 mt-1">
                                 Completed: {new Date(task.completed_date).toLocaleDateString()}
+                              </div>
+                            )}
+                            
+                            {/* Date picker for in-progress or editing completed tasks */}
+                            {(task.status === 'in_progress' || editingTaskId === task.id) && (
+                              <div className="mt-2 flex items-center gap-2">
+                                <Label className="text-xs text-slate-600">Completion Date:</Label>
+                                <Input
+                                  type="date"
+                                  value={taskDates[task.id] || new Date().toISOString().split('T')[0]}
+                                  onChange={(e) => handleTaskDateChange(task.id, e.target.value)}
+                                  className="w-40 h-8 text-sm"
+                                />
                               </div>
                             )}
                           </div>
@@ -286,9 +301,30 @@ export default function PresiteJobDetails({ user, onLogout }) {
                             </Button>
                           )}
                           {task.status === 'completed' && (
-                            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                              Completed
-                            </Badge>
+                            <>
+                              <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                                Completed
+                              </Badge>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => {
+                                  setEditingTaskId(task.id);
+                                  handleTaskDateChange(task.id, task.completed_date);
+                                }}
+                                className="text-xs"
+                              >
+                                Edit Date
+                              </Button>
+                            </>
+                          )}
+                          {editingTaskId === task.id && task.status === 'completed' && (
+                            <Button
+                              size="sm"
+                              onClick={() => handleTaskStatusChange(task.id, 'completed')}
+                            >
+                              Save
+                            </Button>
                           )}
                         </div>
                       </div>
