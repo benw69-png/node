@@ -190,6 +190,41 @@ export default function CRMPage({ user, onLogout }) {
     );
   };
 
+  // Droppable Column Component
+  const DroppableColumn = ({ status, title, gradient, leads: columnLeads, testId }) => {
+    const { setNodeRef } = useSortable({
+      id: status,
+    });
+
+    return (
+      <div className="w-80 flex-shrink-0">
+        <div className={`${gradient} rounded-t-lg p-4 text-white`}>
+          <h3 className="font-bold text-lg">{title}</h3>
+          <p className="text-sm opacity-90">{columnLeads.length} deals</p>
+        </div>
+        <div 
+          ref={setNodeRef}
+          className="bg-slate-100 p-3 space-y-3 min-h-[600px] rounded-b-lg" 
+          data-testid={testId}
+        >
+          <SortableContext items={columnLeads.map(l => l.id)} strategy={verticalListSortingStrategy}>
+            {columnLeads.map((lead) => (
+              <DraggableLeadCard key={lead.id} lead={lead} />
+            ))}
+          </SortableContext>
+          {status === 'new' && (
+            <button
+              onClick={() => setShowDialog(true)}
+              className="w-full p-4 border-2 border-dashed border-slate-300 rounded-lg text-slate-500 hover:border-emerald-500 hover:text-emerald-600 transition-colors"
+            >
+              + Add a deal
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Mobile Menu Button */}
