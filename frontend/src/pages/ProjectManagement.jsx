@@ -312,17 +312,39 @@ export default function ProjectManagement({ user, onLogout }) {
             projects.map((project) => (
               <div
                 key={project.id}
-                className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 card-hover cursor-pointer"
-                onClick={() => navigate(`/projects/${project.id}`)}
+                className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 card-hover"
                 data-testid={`project-card-${project.id}`}
               >
                 <div className="flex items-start justify-between mb-4">
-                  <h3 className="font-bold text-lg text-slate-900">{project.name}</h3>
-                  <span className={`status-badge status-${project.status}`}>
-                    {project.status.replace('_', ' ')}
-                  </span>
+                  <h3 
+                    className="font-bold text-lg text-slate-900 cursor-pointer hover:text-blue-600"
+                    onClick={() => navigate(`/projects/${project.id}`)}
+                  >
+                    {project.name}
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    <span className={`status-badge status-${project.status}`}>
+                      {project.status.replace('_', ' ')}
+                    </span>
+                    {user.role === 'admin' && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteProject(project.id, project.name);
+                        }}
+                        className="p-1.5 text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                        title="Delete project"
+                        data-testid={`delete-project-${project.id}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <div className="space-y-2 mb-4">
+                <div 
+                  className="space-y-2 mb-4 cursor-pointer"
+                  onClick={() => navigate(`/projects/${project.id}`)}
+                >
                   <p className="text-sm text-slate-600">
                     <span className="font-medium">Client:</span> {project.client_name}
                   </p>
@@ -338,7 +360,7 @@ export default function ProjectManagement({ user, onLogout }) {
                     Budget: ${project.budget.toLocaleString()}
                   </p>
                 </div>
-                <div>
+                <div onClick={() => navigate(`/projects/${project.id}`)} className="cursor-pointer">
                   <div className="flex items-center justify-between text-xs text-slate-600 mb-1">
                     <span>Progress</span>
                     <span>{project.completion_percentage}%</span>
@@ -348,7 +370,10 @@ export default function ProjectManagement({ user, onLogout }) {
                   </div>
                 </div>
                 {(project.start_date || project.end_date) && (
-                  <div className="mt-4 pt-4 border-t border-slate-200 text-xs text-slate-600">
+                  <div 
+                    className="mt-4 pt-4 border-t border-slate-200 text-xs text-slate-600 cursor-pointer"
+                    onClick={() => navigate(`/projects/${project.id}`)}
+                  >
                     {project.start_date && <div>Start: {project.start_date}</div>}
                     {project.end_date && <div>End: {project.end_date}</div>}
                   </div>
