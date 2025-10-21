@@ -389,6 +389,10 @@ async def delete_project(project_id: str, current_user: dict = Depends(get_curre
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Project not found")
     
+    # Get all tasks for this project to find associated lead_ids
+    tasks = await db.tasks.find({"project_id": project_id}, {"lead_id": 1, "_id": 0}).to_list(1000)
+    lead_ids = [task.get('lead_id') for task in tasks if task.get('lead_id')]
+    
     # Delete associated milestones
     await db.milestones.delete_many({"project_id": project_id})
     
@@ -406,6 +410,15 @@ async def delete_project(project_id: str, current_user: dict = Depends(get_curre
     
     # Delete associated tasks
     await db.tasks.delete_many({"project_id": project_id})
+    
+    # Delete lead-related data for all leads associated with this project
+    if lead_ids:
+        await db.lead_documents.delete_many({"lead_id": {"$in": lead_ids}})
+        await db.lead_photos.delete_many({"lead_id": {"$in": lead_ids}})
+        await db.lead_notes.delete_many({"lead_id": {"$in": lead_ids}})
+    
+    # Delete notifications related to this project
+    await db.notifications.delete_many({"link": {"$regex": f"projects/{project_id}"}})
     
     return {"success": True, "message": "Project and all associated data deleted successfully"}
 
