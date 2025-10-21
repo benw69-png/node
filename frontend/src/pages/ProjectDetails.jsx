@@ -319,6 +319,7 @@ export default function ProjectDetails({ user, onLogout }) {
                     </DialogContent>
                   </Dialog>
                 )}
+                </div>
               </div>
               <div className="timeline" data-testid="milestones-list">
                 {milestones.length === 0 ? (
