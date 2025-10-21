@@ -555,6 +555,13 @@ class ConstructionManagementTester:
             lead_id = lead_response['id']
             associated_data_created += 1
 
+            # Create tasks with lead_id to establish the connection
+            # Start task workflow to create tasks with lead_id
+            success, task_response, _ = self.make_request('POST', f'tasks/start-workflow?project_id={test_project_id}&lead_id={lead_id}&sales_consultant_id={self.users["admin"]["id"]}', 
+                                                        {}, token=self.tokens['admin'], expected_status=200)
+            if success:
+                associated_data_created += 1
+
             # Create lead documents, photos, notes if lead was created successfully
             if lead_id:
                 # Lead document
