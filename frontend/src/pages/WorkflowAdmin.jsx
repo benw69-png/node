@@ -155,12 +155,20 @@ export default function WorkflowAdmin({ user, onLogout }) {
             Projects
           </a>
           <a href="/workflow-admin" className="sidebar-item active" data-testid="nav-workflow">
-            <Clock className="w-5 h-5" />
+            <HardHat className="w-5 h-5" />
             Workflow Admin
           </a>
           <a href="/crm" className="sidebar-item" data-testid="nav-crm">
             <TrendingUp className="w-5 h-5" />
             CRM & Leads
+          </a>
+          <a href="/new-deal-setup" className="sidebar-item" data-testid="nav-new-deal">
+            <Briefcase className="w-5 h-5" />
+            New Deal Set Up
+          </a>
+          <a href="/presite" className="sidebar-item" data-testid="nav-presite">
+            <FileText className="w-5 h-5" />
+            Presite
           </a>
         </nav>
         <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-700">
