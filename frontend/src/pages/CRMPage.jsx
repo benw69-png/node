@@ -353,6 +353,30 @@ export default function CRMPage({ user, onLogout }) {
                   />
                 </div>
                 <div>
+                  <Label>Address</Label>
+                  <Input
+                    data-testid="lead-address-input"
+                    placeholder="Enter full address"
+                    value={newLead.address}
+                    onChange={(e) => setNewLead({ ...newLead, address: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Job Type</Label>
+                  <select
+                    className="w-full px-3 py-2 border border-slate-300 rounded-md"
+                    value={newLead.job_type}
+                    onChange={(e) => setNewLead({ ...newLead, job_type: e.target.value })}
+                    data-testid="lead-job-type-input"
+                  >
+                    <option value="">Select Job Type</option>
+                    <option value="single_storey">Single Storey</option>
+                    <option value="double_storey">Double Storey</option>
+                    <option value="multi_unit_single">Multi Unit Single</option>
+                    <option value="multi_unit_double">Multi Unit Double</option>
+                  </select>
+                </div>
+                <div>
                   <Label>Notes</Label>
                   <textarea
                     data-testid="lead-notes-input"
