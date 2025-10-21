@@ -16,6 +16,9 @@ export default function CRMPage({ user, onLogout }) {
   const [leads, setLeads] = useState([]);
   const [showDialog, setShowDialog] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [jobTypes, setJobTypes] = useState([]);
+  const [showAddJobType, setShowAddJobType] = useState(false);
+  const [newJobType, setNewJobType] = useState({ name: '', display_name: '' });
   const [newLead, setNewLead] = useState({
     name: '',
     email: '',
@@ -31,6 +34,7 @@ export default function CRMPage({ user, onLogout }) {
 
   useEffect(() => {
     loadLeads();
+    loadJobTypes();
   }, []);
 
   const loadLeads = async () => {
