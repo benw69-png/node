@@ -70,6 +70,45 @@ export default function CRMPage({ user, onLogout }) {
     }
   };
 
+  const handleDragEnd = async (event) => {
+    const { active, over } = event;
+    
+    if (!over) return;
+    
+    // Extract lead ID and target status
+    const leadId = active.id;
+    const targetStatus = over.id;
+    
+    // Find the lead being dragged
+    const lead = leads.find(l => l.id === leadId);
+    if (!lead || lead.status === targetStatus) return;
+    
+    // Optimistically update UI
+    setLeads(prevLeads => 
+      prevLeads.map(l => 
+        l.id === leadId ? { ...l, status: targetStatus } : l
+      )
+    );
+    
+    // Update backend
+    try {
+      await api.put(`/leads/${leadId}`, { status: targetStatus });
+      toast.success('Lead moved successfully');
+    } catch (error) {
+      toast.error('Failed to update lead');
+      // Revert on error
+      loadLeads();
+    }
+  };
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8, // Require 8px movement before drag starts
+      },
+    })
+  );
+
   const groupedLeads = {
     new: leads.filter(l => l.status === 'new'),
     contacted: leads.filter(l => l.status === 'contacted'),
