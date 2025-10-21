@@ -46,6 +46,32 @@ export default function CRMPage({ user, onLogout }) {
     }
   };
 
+  const loadJobTypes = async () => {
+    try {
+      const res = await api.get('/job-types');
+      setJobTypes(res.data);
+    } catch (error) {
+      console.error('Failed to load job types');
+    }
+  };
+
+  const handleAddJobType = async () => {
+    if (!newJobType.name || !newJobType.display_name) {
+      toast.error('Please fill in all fields');
+      return;
+    }
+    
+    try {
+      await api.post('/job-types', newJobType);
+      toast.success('Job type added successfully');
+      setShowAddJobType(false);
+      setNewJobType({ name: '', display_name: '' });
+      loadJobTypes();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to add job type');
+    }
+  };
+
   const handleCreateLead = async (e) => {
     e.preventDefault();
     try {
