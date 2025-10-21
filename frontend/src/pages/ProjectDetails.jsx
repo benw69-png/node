@@ -294,7 +294,7 @@ export default function ProjectDetails({ user, onLogout }) {
                           />
                         </div>
                         <Button type="submit" className="w-full" data-testid="submit-milestone-button">
-                          Create Milestone
+                          Create Task
                         </Button>
                       </form>
                     </DialogContent>
