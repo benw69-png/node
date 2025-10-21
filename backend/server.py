@@ -1259,12 +1259,10 @@ async def update_presite_task(
     # Find the task and update it
     tasks = job.get('tasks', [])
     task_index = None
-    current_task = None
     
     for idx, task in enumerate(tasks):
         if task['id'] == task_id:
             task_index = idx
-            current_task = task
             break
     
     if task_index is None:
