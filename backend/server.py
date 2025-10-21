@@ -640,6 +640,41 @@ async def get_lead_notes(lead_id: str, current_user: dict = Depends(get_current_
             n['created_at'] = datetime.fromisoformat(n['created_at'])
     return notes
 
+# Job Types endpoints
+@api_router.get("/job-types", response_model=List[JobType])
+async def get_job_types():
+    """Get all job types"""
+    job_types = await db.job_types.find({}, {"_id": 0}).sort("display_name", 1).to_list(1000)
+    return job_types
+
+@api_router.post("/job-types", response_model=JobType)
+async def create_job_type(job_type: JobTypeCreate, current_user: dict = Depends(get_current_user)):
+    """Create a new job type (admin only)"""
+    if current_user['role'] != 'admin':
+        raise HTTPException(status_code=403, detail="Only admin can create job types")
+    
+    # Check if job type with same name already exists
+    existing = await db.job_types.find_one({"name": job_type.name})
+    if existing:
+        raise HTTPException(status_code=400, detail="Job type with this name already exists")
+    
+    job_type_obj = JobType(**job_type.model_dump())
+    await db.job_types.insert_one(job_type_obj.model_dump())
+    return job_type_obj
+
+@api_router.delete("/job-types/{job_type_id}")
+async def delete_job_type(job_type_id: str, current_user: dict = Depends(get_current_user)):
+    """Delete a job type (admin only)"""
+    if current_user['role'] != 'admin':
+        raise HTTPException(status_code=403, detail="Only admin can delete job types")
+    
+    result = await db.job_types.delete_one({"id": job_type_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Job type not found")
+    
+    return {"success": True, "message": "Job type deleted successfully"}
+
+
 @api_router.get("/tasks/lead/{lead_id}")
 async def get_lead_tasks(lead_id: str, current_user: dict = Depends(get_current_user)):
     """Get all tasks for a lead"""
