@@ -321,7 +321,6 @@ export default function ProjectDetails({ user, onLogout }) {
                   </Dialog>
                 )}
               </div>
-              </div>
               <div className="timeline" data-testid="milestones-list">
                 {milestones.length === 0 ? (
                   <p className="text-slate-500 text-center py-8">No onsite tasks yet</p>
