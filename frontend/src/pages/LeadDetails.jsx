@@ -251,6 +251,12 @@ export default function LeadDetails({ user, onLogout }) {
                         </div>
                       </div>
                     )}
+                    {lead.sales_rep && (
+                      <div>
+                        <div className="text-sm text-slate-600 mb-1">Sales Rep</div>
+                        <div className="font-semibold text-slate-900">{lead.sales_rep}</div>
+                      </div>
+                    )}
                   </div>
                   {lead.notes && (
                     <div className="mt-4">
