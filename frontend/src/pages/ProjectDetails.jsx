@@ -251,7 +251,7 @@ export default function ProjectDetails({ user, onLogout }) {
                       </DialogHeader>
                       <form onSubmit={handleCreateMilestone} className="space-y-4 mt-4">
                         <div>
-                          <Label>Milestone Name</Label>
+                          <Label>Task Name</Label>
                           <Input
                             data-testid="milestone-name-input"
                             value={newMilestone.name}
