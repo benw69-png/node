@@ -1,94 +1,96 @@
 <analysis>
-The AI engineer initiated building a Click Homes like construction management app. It started with core authentication and a basic multi-page React/FastAPI structure. Initial testing confirmed basic functionality, despite a  warning. Subsequently, the focus shifted to implementing a robust CRM and task management system, driven by user-provided CSV data for sales workflows and staff details. Key features like auto-assigned, auto-progressing tasks with in-app notifications and role-based access were integrated. An Admin workflow view and a Kanban-style CRM were introduced. A significant portion of the work involved fixing recurring JSX syntax errors in the frontend. Finally, a detailed Onsite Task timeline from a CSV was integrated, featuring ordered/booked fields with date pickers and auto-progression. The latest work separated the ordered/booked for and completed fields for clarity.
+The previous AI engineer effectively transitioned the Click Homes style app from initial setup to a feature-rich platform. The work started with fixing an Onsite Task display, then successfully implemented a project deletion feature, including backend cascade updates and frontend UI with confirmation dialogs. After debugging routing issues, project deletion was fully verified. The engineer then tackled CRM improvements, first by integrating drag-and-drop functionality for the Kanban board using , involving significant refactoring of . Subsequently, new lead fields (Address, Job Type, Sales Rep) were added to both backend models and frontend forms (, ). A key challenge arose with dynamic Job Types, where a database mismatch was identified and resolved by correctly targeting the 'test_database' during initialization, leading to successful dynamic job type management.
 </analysis>
 
 <product_requirements>
-The user initially requested an app similar to Click Homes, a comprehensive home builder construction management platform. This evolved into a system requiring:
-1.  **Authentication & Role-Based Access:** Secure login, with Admin (view all tasks), Normal (view own tasks), Customer, Supervisor, Subcontractor roles.
+The application, inspired by Click Homes, is a comprehensive construction management platform. Key functionalities include:
+1.  **Authentication & Role-Based Access:** Secure login for Admin, Normal, Customer, Supervisor, Subcontractor roles.
 2.  **Core Dashboards:** Admin dashboard, project management, project details, customer portal, field management, and CRM.
-3.  **Enhanced Client/Project Data:** Tracking job numbers, separate current/build addresses, additional contact fields, and richer project details.
-4.  **Sales Leads Taskflow:** An automated 49-task management system (based on user's CSV) with auto-progression, specific assignees (or sales consultant), mandatory checklist items, in-app notifications, and auto-calculated due dates.
-5.  **Lead Details Management:** Ability to hover over and click leads in the CRM, leading to a detail page with tabs for Overview, Documents (plans, contracts), Photos (site, references), Notes, and Tasks.
-6.  **Staff Management:** System to add staff with defined roles (Admin, Normal) and enforce access control.
-7.  **Admin Workflow View:** Admins can see the entire 49-task sales workflow, including assignments and progress, and complete tasks/checklist items for staff.
-8.  **CRM Kanban Board:** Visual pipeline for lead tracking with columns for stages (New, Contacted, Qualified, Plan Design, PPA Sign Up, Contracts/Prestart/Slab Down, Lost). Leads are draggable via dropdowns.
-9.  **Onsite Task Management:** Integration of a 151-task construction timeline (from user's CSV) into project details, renamed from Milestone. Tasks include ordered/booked for (with date picker) and completed prompts, with auto-progression and visibility on an overall progress bar.
+3.  **Enhanced Client/Project Data:** Tracking job numbers, separate addresses, additional contact fields, and rich project details.
+4.  **Sales Leads Taskflow:** An automated 49-task system with auto-progression, specific assignees, mandatory checklists, in-app notifications, and auto-calculated due dates.
+5.  **Lead Details Management:** Detailed lead pages with tabs for Overview, Documents, Photos, Notes, and Tasks.
+6.  **Staff Management:** System for adding staff with defined roles and access control.
+7.  **Admin Workflow View:** Admins can oversee and complete all 49 sales workflow tasks.
+8.  **CRM Kanban Board:** Visual pipeline for lead tracking (New, Contacted, Qualified, Plan Design, PPA Sign Up, Contracts/Prestart/Slab Down, Lost) with draggable leads (recently implemented via dropdowns, and now drag-and-drop).
+9.  **Onsite Task Management:** Integration of a 151-task construction timeline into project details, with separate ordered/booked for (date picker) and completed fields, plus auto-progression.
+10. **Lead Data Customization:** Ability to add Address, Job Type (with custom additions), and Sales Rep fields to leads.
 </product_requirements>
 
 <key_technical_concepts>
--   **FastAPI:** Backend framework for API endpoints and business logic.
--   **React:** Frontend framework for building interactive UIs.
--   **MongoDB:** NoSQL database for data storage.
--   **Pydantic:** Data validation and serialization for FastAPI models.
--   **JWT:** JSON Web Tokens for user authentication.
--   **Shadcn UI:** Reusable UI components for consistent design.
--   **Kanban Board:** Visual project management layout for CRM.
--   **Task Automation:** Automated task creation, assignment, and progression.
--   **Role-Based Access Control (RBAC):** Differentiating user permissions (Admin, Normal).
+-   **FastAPI:** Backend framework for REST APIs.
+-   **React:** Frontend library for user interfaces.
+-   **MongoDB:** NoSQL database for data persistence, with Pydantic for models.
+-   **JWT:** For user authentication and authorization.
+-   **Shadcn UI:** For consistent and reusable UI components.
+-   **Kanban Board:** Visual workflow for CRM, enhanced with drag-and-drop.
+-   **Task Automation:** Automated task assignment and progression.
+-   **Role-Based Access Control (RBAC):** Manages user permissions.
+-   **react-beautiful-dnd:** Library for drag-and-drop functionality in React.
 </key_technical_concepts>
 
 <code_architecture>
-The application uses a standard full-stack architecture:
+The application follows a full-stack architecture with a FastAPI backend and a React frontend.
 
 
 
 -   **/app/backend/server.py**:
-    -   **Importance:** Main FastAPI application. Defines all backend models (User, Project, Task, Lead, Notification, etc.) and API endpoints for authentication, CRUD operations, task management, lead management, and project timelines. Handles JWT token validation and role-based access logic.
-    -   **Changes Made:** Extensively modified to add models and routes for tasks, leads, notifications, documents, photos, notes, project milestones (now Onsite Tasks), and applying timeline templates. Implemented logic for auto-assigning tasks, task progression, admin-specific task completion, and milestone updates.
+    -   **Importance:** Core FastAPI application, defines models (User, Project, Task, Lead, Notification, JobType) and API endpoints. Handles authentication, CRUD, and business logic.
+    -   **Changes Made:**
+        -   Modified  to ensure notifications and potentially other project-related data are deleted upon project deletion.
+        -    model updated to include , , and  fields.
+        -   New  model defined.
+        -   API endpoints (, ) added for managing job types.
 -   **/app/frontend/src/App.js**:
-    -   **Importance:** Main React component, defines the application's routing using .
-    -   **Changes Made:** Added routes for , , , , , , , , , and .
--   **/app/frontend/src/App.css**:
-    -   **Importance:** Global styling for the application.
-    -   **Changes Made:** Initial setup for application-wide styles and potentially gradients.
--   **/app/frontend/src/pages/Login.jsx**:
-    -   **Importance:** User authentication interface.
-    -   **Changes Made:** Initial creation for user registration and login.
--   **/app/frontend/src/pages/CRMPage.jsx**:
-    -   **Importance:** Displays and manages sales leads.
-    -   **Changes Made:** Transformed into a Kanban board layout with columns for different lead statuses. Implemented lead cards with details, dropdowns for status updates, and a + Add a deal button. Repeatedly fixed JSX SVG syntax errors.
--   **/app/frontend/src/pages/TaskManagement.jsx**:
-    -   **Importance:** Page for users to view and manage their assigned tasks.
-    -   **Changes Made:** Initial creation to display tasks relevant to the logged-in user.
--   **/app/frontend/src/pages/LeadDetails.jsx**:
-    -   **Importance:** Detailed view for individual leads, including tabs for documents, photos, notes, and tasks.
-    -   **Changes Made:** Created to provide a comprehensive view and management interface for a single lead.
--   **/app/frontend/src/pages/WorkflowAdmin.jsx**:
-    -   **Importance:** Admin-specific view to oversee all project workflows and tasks.
-    -   **Changes Made:** Created to display project lists and, upon selection, show the complete sales workflow with all 49 tasks, assignments, and progress. Added functionality for admins to complete tasks and checklist items.
+    -   **Importance:** Defines application routing.
+    -   **Changes Made:** Debugged and corrected navigation paths from  to .
+-   **/app/frontend/src/pages/ProjectManagement.jsx**:
+    -   **Importance:** Displays a list of projects.
+    -   **Changes Made:** Added a delete button (trash icon) with a confirmation dialog to each project card, allowing admin users to delete projects.
 -   **/app/frontend/src/pages/ProjectDetails.jsx**:
-    -   **Importance:** Displays details of a specific project, including Onsite Tasks.
-    -   **Changes Made:** Updated to include a button to apply timeline templates, display Onsite Tasks (renamed from milestones), and show ordered/booked for (with date picker) and completed fields separately. Contains logic for auto-progression of tasks. Fixed multiple JSX syntax errors.
--   **/app/scripts/create_staff_users.py**:
-    -   **Importance:** Utility script to populate the database with initial staff users based on a CSV.
-    -   **Changes Made:** Created to automate user creation.
--   **/app/scripts/update_access_levels.py**:
-    -   **Importance:** Utility script to adjust access levels for staff users.
-    -   **Changes Made:** Created to modify user roles post-creation.
--   **/app/scripts/create_timeline_template.py**:
-    -   **Importance:** Utility script to load a construction timeline from a CSV into a database template.
-    -   **Changes Made:** Created to pre-populate the Double Storey Timeline 2025 template.
+    -   **Importance:** Detailed view for a specific project, including Onsite Tasks.
+    -   **Changes Made:**
+        -   Added a Delete Project button with a confirmation dialog.
+        -   Corrected post-deletion navigation from  to .
+        -   Previously, separated ordered/booked for date picker and completed fields for onsite tasks.
+-   **/app/frontend/src/pages/CRMPage.jsx**:
+    -   **Importance:** Kanban board for managing sales leads.
+    -   **Changes Made:**
+        -   Installed  and refactored the entire Kanban board section to enable drag-and-drop functionality for leads. This involved creating , , and  components.
+        -   Create New Lead dialog updated to include , , and  fields.
+        -   Dynamic fetching of  implemented, with a dropdown and an Add New Job Type dialog.
+-   **/app/frontend/src/pages/LeadDetails.jsx**:
+    -   **Importance:** Detailed view for individual leads, with tabs for various information.
+    -   **Changes Made:**
+        -   Added , , and  fields to both display and edit modes within the Overview tab.
+        -   Implemented dynamic fetching of  for the dropdown.
+        -   Added an Add New Job Type dialog for custom job type creation.
+        -   Fixed a bug causing duplicate Address and Job Type fields in edit mode.
+-   **/app/scripts/init_job_types.py**:
+    -   **Importance:** Utility script to initialize default job types in the database.
+    -   **Changes Made:** Created and modified to correctly interact with the  for populating default  entries.
 </code_architecture>
 
 <pending_tasks>
--   **Delete Projects:** Implement functionality to allow only Admin users to delete projects.
+-   **Presite Tab:** Implement a Presite tab in the sidebar to display leads that reach PPA Sign Up status.
+-   **CRM/Leads Section Fixes:** General fixes or improvements to the CRM/Leads section beyond drag-and-drop. (User requested fix up the CRM/ Leads section which was then narrowed to drag-and-drop, but the general request remains).
+-   **Sales Rep Names:** Populate the Sales Rep dropdown with actual names (currently it's a placeholder).
 </pending_tasks>
 
 <current_work>
-Immediately prior to this summary, the AI engineer was focused on enhancing the Onsite Tasks section within the  page. The user requested to visually separate the ordered/booked for date field and the completed status for each onsite task.
+Immediately prior to this summary, the AI engineer successfully implemented the ability for users to manually add custom job types to the application. This involved a multi-step process:
 
-The AI engineer successfully implemented this by modifying the  file to adjust the UI layout, ensuring distinct presentation for the ordered/booked for date picker and the completed checkbox/date. This improves the clarity and user experience for tracking the progress of construction tasks.
+1.  **Backend Model & Endpoints:** A new  model was added to  along with API endpoints () for fetching and adding new job types.
+2.  **Initialization Script:** A new script, , was created and executed to pre-populate the  with default job types (e.g., Single Storey, Double Storey).
+3.  **Frontend Integration ( and ):**
+    *   Both the  page (for editing existing leads) and the Create New Lead dialog in the  were updated to dynamically fetch job types from the backend.
+    *   Dropdown menus for Job Type were enhanced to display these dynamically fetched options, plus a new + Add New Job Type option.
+    *   A modal dialog for adding new job types was integrated into both pages, allowing users to input a new job type name.
+4.  **Debugging & Verification:** An initial issue where default job types were not appearing due to a database mismatch (script targeting construction_crm vs. backend using test_database) was identified and resolved by updating the  script.
 
-The current state of the product features:
--   A full-stack application with authentication, multiple dashboards, and role-based access.
--   A comprehensive 49-task sales workflow with automated progression, auto-assignment, and in-app notifications.
--   A Kanban-style CRM for lead management with customizable stages.
--   Detailed lead views allowing attachment of documents, photos, and notes.
--   An Admin workflow overview displaying all tasks and allowing admin completion.
--   A 151-task Double Storey Timeline template that can be applied to projects, integrated into Onsite Tasks.
--   Onsite Tasks in project details now include separate fields for ordered/booked for (with a date picker) and completed status/date, along with auto-progression.
+The feature is now fully functional, allowing users to view existing job types, add new custom ones, and have them immediately available in the dropdowns across the application. This builds upon the recent additions of Address and Sales Rep fields to leads, and the drag-and-drop functionality in the CRM Kanban board.
 </current_work>
 
 <optional_next_step>
-Implement the functionality to delete projects, ensuring it's restricted to Admin users only.
+Implement the Presite tab on the left-hand side sidebar to show leads that have reached PPA Sign Up status.
 </optional_next_step>
+
