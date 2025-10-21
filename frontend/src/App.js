@@ -14,6 +14,9 @@ import ProjectDetails from '@/pages/ProjectDetails';
 import TaskManagement from '@/pages/TaskManagement';
 import LeadDetails from '@/pages/LeadDetails';
 import WorkflowAdmin from '@/pages/WorkflowAdmin';
+import NewDealSetUp from '@/pages/NewDealSetUp';
+import PresitePage from '@/pages/PresitePage';
+import PresiteJobDetails from '@/pages/PresiteJobDetails';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
