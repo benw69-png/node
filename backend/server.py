@@ -1129,6 +1129,192 @@ async def get_unread_count(current_user: dict = Depends(get_current_user)):
     count = await db.notifications.count_documents({"user_id": current_user['id'], "read": False})
     return {"count": count}
 
+# PreSite Job Management Routes
+def create_presite_tasks():
+    """Generate the complete list of automated presite workflow tasks"""
+    tasks = []
+    
+    # Planning Phase (DA/Planning)
+    tasks.append(PreSiteTask(name="DA/Planning Submitted", category="planning", sequence=1))
+    tasks.append(PreSiteTask(name="DA/Planning Approved", category="planning", sequence=2))
+    tasks.append(PreSiteTask(name="WD Complete", category="planning", sequence=3))
+    
+    # Contract Phase
+    tasks.append(PreSiteTask(name="Contract Presented", category="contract", sequence=4))
+    tasks.append(PreSiteTask(name="Contract Signed", category="contract", sequence=5))
+    tasks.append(PreSiteTask(name="Prestart Ready", category="contract", sequence=6))
+    
+    # Prestart Variations Phase (9 tasks)
+    prestart_var_tasks = [
+        "To Estimator", "To Client", "Signed", "Checked into Drafting",
+        "Completed by Drafting", "Checked by Client Liaison", 
+        "Checked by Senior", "Sent to Client", "Variations Signed"
+    ]
+    for idx, task_name in enumerate(prestart_var_tasks, start=7):
+        tasks.append(PreSiteTask(
+            name=f"Prestart Variations - {task_name}",
+            category="prestart_variations",
+            sequence=idx
+        ))
+    
+    # Final Plans Phase (9 tasks)
+    final_plans_tasks = [
+        "Checked into Drafting", "Completed by Drafting", "Checked by Client Liaison",
+        "Checked by Senior", "Sent to Client", "Signed", "WD Issue to Preline",
+        "Plans Issue to Preline", "Ready for Handover"
+    ]
+    for idx, task_name in enumerate(final_plans_tasks, start=16):
+        tasks.append(PreSiteTask(
+            name=f"Final Plans - {task_name}",
+            category="final_plans",
+            sequence=idx
+        ))
+    
+    return [task.model_dump() for task in tasks]
+
+@api_router.post("/presite-jobs", response_model=PreSiteJob)
+async def create_presite_job(job_input: PreSiteJobCreate, current_user: dict = Depends(get_current_user)):
+    """Create a new presite job with automated task workflow"""
+    # Check if job_no already exists
+    existing = await db.presite_jobs.find_one({"job_no": job_input.job_no})
+    if existing:
+        raise HTTPException(status_code=400, detail="Job number already exists")
+    
+    # Create job with automated tasks
+    job_obj = PreSiteJob(**job_input.model_dump())
+    job_obj.tasks = create_presite_tasks()
+    
+    doc = job_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    
+    await db.presite_jobs.insert_one(doc)
+    return job_obj
+
+@api_router.get("/presite-jobs", response_model=List[PreSiteJob])
+async def get_presite_jobs(current_user: dict = Depends(get_current_user)):
+    """Get all presite jobs"""
+    jobs = await db.presite_jobs.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    for job in jobs:
+        if isinstance(job.get('created_at'), str):
+            job['created_at'] = datetime.fromisoformat(job['created_at'])
+        if isinstance(job.get('updated_at'), str):
+            job['updated_at'] = datetime.fromisoformat(job['updated_at'])
+    return jobs
+
+@api_router.get("/presite-jobs/{job_id}", response_model=PreSiteJob)
+async def get_presite_job(job_id: str, current_user: dict = Depends(get_current_user)):
+    """Get a specific presite job by ID"""
+    job = await db.presite_jobs.find_one({"id": job_id}, {"_id": 0})
+    if not job:
+        raise HTTPException(status_code=404, detail="PreSite job not found")
+    
+    if isinstance(job.get('created_at'), str):
+        job['created_at'] = datetime.fromisoformat(job['created_at'])
+    if isinstance(job.get('updated_at'), str):
+        job['updated_at'] = datetime.fromisoformat(job['updated_at'])
+    
+    return PreSiteJob(**job)
+
+@api_router.put("/presite-jobs/{job_id}", response_model=PreSiteJob)
+async def update_presite_job(job_id: str, job_update: PreSiteJobUpdate, current_user: dict = Depends(get_current_user)):
+    """Update a presite job"""
+    job = await db.presite_jobs.find_one({"id": job_id}, {"_id": 0})
+    if not job:
+        raise HTTPException(status_code=404, detail="PreSite job not found")
+    
+    update_data = {k: v for k, v in job_update.model_dump().items() if v is not None}
+    update_data['updated_at'] = datetime.now(timezone.utc).isoformat()
+    
+    await db.presite_jobs.update_one({"id": job_id}, {"$set": update_data})
+    
+    updated_job = await db.presite_jobs.find_one({"id": job_id}, {"_id": 0})
+    if isinstance(updated_job.get('created_at'), str):
+        updated_job['created_at'] = datetime.fromisoformat(updated_job['created_at'])
+    if isinstance(updated_job.get('updated_at'), str):
+        updated_job['updated_at'] = datetime.fromisoformat(updated_job['updated_at'])
+    
+    return PreSiteJob(**updated_job)
+
+@api_router.delete("/presite-jobs/{job_id}")
+async def delete_presite_job(job_id: str, current_user: dict = Depends(get_current_user)):
+    """Delete a presite job"""
+    result = await db.presite_jobs.delete_one({"id": job_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="PreSite job not found")
+    return {"success": True, "message": "PreSite job deleted successfully"}
+
+@api_router.put("/presite-jobs/{job_id}/tasks/{task_id}")
+async def update_presite_task(
+    job_id: str, 
+    task_id: str, 
+    task_update: PreSiteTaskUpdate, 
+    current_user: dict = Depends(get_current_user)
+):
+    """Update a specific task in a presite job and auto-progress to next task"""
+    job = await db.presite_jobs.find_one({"id": job_id}, {"_id": 0})
+    if not job:
+        raise HTTPException(status_code=404, detail="PreSite job not found")
+    
+    # Find the task and update it
+    tasks = job.get('tasks', [])
+    task_index = None
+    current_task = None
+    
+    for idx, task in enumerate(tasks):
+        if task['id'] == task_id:
+            task_index = idx
+            current_task = task
+            break
+    
+    if task_index is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+    
+    # Update task fields
+    update_data = {k: v for k, v in task_update.model_dump().items() if v is not None}
+    for key, value in update_data.items():
+        tasks[task_index][key] = value
+    
+    # If task is marked as completed, auto-activate next task
+    if update_data.get('status') == 'completed':
+        tasks[task_index]['completed_date'] = datetime.now(timezone.utc).isoformat()
+        
+        # Activate next task if exists
+        if task_index + 1 < len(tasks):
+            if tasks[task_index + 1]['status'] == 'pending':
+                tasks[task_index + 1]['status'] = 'in_progress'
+        
+        # Check if all tasks are completed to move job to presite status
+        all_completed = all(t['status'] == 'completed' for t in tasks)
+        if all_completed:
+            await db.presite_jobs.update_one(
+                {"id": job_id},
+                {"$set": {"status": "presite", "tasks": tasks, "updated_at": datetime.now(timezone.utc).isoformat()}}
+            )
+        else:
+            await db.presite_jobs.update_one(
+                {"id": job_id},
+                {"$set": {"tasks": tasks, "updated_at": datetime.now(timezone.utc).isoformat()}}
+            )
+    else:
+        await db.presite_jobs.update_one(
+            {"id": job_id},
+            {"$set": {"tasks": tasks, "updated_at": datetime.now(timezone.utc).isoformat()}}
+        )
+    
+    return {"success": True, "message": "Task updated successfully", "tasks": tasks}
+
+@api_router.get("/presite-jobs/status/presite", response_model=List[PreSiteJob])
+async def get_presite_status_jobs(current_user: dict = Depends(get_current_user)):
+    """Get all jobs that have reached presite status"""
+    jobs = await db.presite_jobs.find({"status": "presite"}, {"_id": 0}).sort("updated_at", -1).to_list(1000)
+    for job in jobs:
+        if isinstance(job.get('created_at'), str):
+            job['created_at'] = datetime.fromisoformat(job['created_at'])
+        if isinstance(job.get('updated_at'), str):
+            job['updated_at'] = datetime.fromisoformat(job['updated_at'])
+    return jobs
+
 app.include_router(api_router)
 
 app.add_middleware(
