@@ -55,6 +55,26 @@ export default function ProjectDetails({ user, onLogout }) {
     }
   };
 
+  const handleDeleteProject = async () => {
+    if (!project) return;
+    
+    if (!window.confirm(`Are you sure you want to delete the project "${project.name}"? This will permanently delete all associated data including tasks, milestones, documents, and cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      await api.delete(`/projects/${projectId}`);
+      toast.success('Project deleted successfully');
+      navigate('/project-management');
+    } catch (error) {
+      if (error.response?.status === 403) {
+        toast.error('Only admins can delete projects');
+      } else {
+        toast.error('Failed to delete project');
+      }
+    }
+  };
+
   const handleCreateMilestone = async (e) => {
     e.preventDefault();
     try {
