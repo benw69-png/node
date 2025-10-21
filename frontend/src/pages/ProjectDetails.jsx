@@ -211,9 +211,22 @@ export default function ProjectDetails({ user, onLogout }) {
               <h1 className="text-3xl font-bold text-slate-900 mb-2" data-testid="project-detail-title">{project.name}</h1>
               <p className="text-slate-600">{project.address}</p>
             </div>
-            <span className={`status-badge status-${project.status}`}>
-              {project.status.replace('_', ' ')}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className={`status-badge status-${project.status}`}>
+                {project.status.replace('_', ' ')}
+              </span>
+              {user.role === 'admin' && (
+                <Button
+                  onClick={handleDeleteProject}
+                  variant="outline"
+                  className="text-red-600 hover:bg-red-50 border-red-300"
+                  data-testid="delete-project-button"
+                >
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Delete Project
+                </Button>
+              )}
+            </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
