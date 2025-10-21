@@ -355,18 +355,26 @@ export default function LeadDetails({ user, onLogout }) {
                     </div>
                     <div>
                       <Label>Job Type</Label>
-                      <select
-                        className="w-full px-3 py-2 border border-slate-300 rounded-md"
-                        value={editedLead.job_type || ''}
-                        onChange={(e) => setEditedLead({ ...editedLead, job_type: e.target.value })}
-                        data-testid="edit-lead-job-type"
-                      >
-                        <option value="">Select Job Type</option>
-                        <option value="single_storey">Single Storey</option>
-                        <option value="double_storey">Double Storey</option>
-                        <option value="multi_unit_single">Multi Unit Single</option>
-                        <option value="multi_unit_double">Multi Unit Double</option>
-                      </select>
+                      <div className="flex gap-2">
+                        <select
+                          className="flex-1 px-3 py-2 border border-slate-300 rounded-md"
+                          value={editedLead.job_type || ''}
+                          onChange={(e) => {
+                            if (e.target.value === '__add_new__') {
+                              setShowAddJobType(true);
+                            } else {
+                              setEditedLead({ ...editedLead, job_type: e.target.value });
+                            }
+                          }}
+                          data-testid="edit-lead-job-type"
+                        >
+                          <option value="">Select Job Type</option>
+                          {jobTypes.map((jt) => (
+                            <option key={jt.id} value={jt.name}>{jt.display_name}</option>
+                          ))}
+                          <option value="__add_new__">+ Add New Job Type</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
                   <div>
