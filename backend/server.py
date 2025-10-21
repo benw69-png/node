@@ -405,6 +405,38 @@ async def update_milestone(milestone_id: str, updates: dict, current_user: dict 
     await db.milestones.update_one({"id": milestone_id}, {"$set": updates})
     return {"success": True}
 
+@api_router.post("/milestones/{milestone_id}/complete")
+async def complete_milestone(milestone_id: str, current_user: dict = Depends(get_current_user)):
+    """Mark milestone as complete and update project progress"""
+    if current_user['role'] not in ['admin', 'supervisor']:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    milestone = await db.milestones.find_one({"id": milestone_id}, {"_id": 0})
+    if not milestone:
+        raise HTTPException(status_code=404, detail="Milestone not found")
+    
+    # Mark as completed
+    await db.milestones.update_one(
+        {"id": milestone_id},
+        {"$set": {
+            "status": "completed",
+            "completion_percentage": 100,
+            "completed_date": datetime.now(timezone.utc).strftime('%Y-%m-%d')
+        }}
+    )
+    
+    # Update project overall progress
+    all_milestones = await db.milestones.find({"project_id": milestone['project_id']}, {"_id": 0}).to_list(1000)
+    if all_milestones:
+        completed_count = sum(1 for m in all_milestones if m.get('status') == 'completed')
+        overall_progress = int((completed_count / len(all_milestones)) * 100)
+        await db.projects.update_one(
+            {"id": milestone['project_id']},
+            {"$set": {"completion_percentage": overall_progress}}
+        )
+    
+    return {"success": True, "message": "Task completed and progress updated"}
+
 # Document routes
 @api_router.post("/documents", response_model=Document)
 async def upload_document(doc_input: DocumentCreate, current_user: dict = Depends(get_current_user)):
