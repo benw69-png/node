@@ -279,6 +279,60 @@ class Notification(BaseModel):
     read: bool = False
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+# PreSite Job Management Models
+class PreSiteTask(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    category: str  # planning, contract, prestart_variations, final_plans
+    sequence: int
+    status: str = "pending"  # pending, in_progress, completed
+    completed_date: Optional[str] = None
+    assignee_id: Optional[str] = None
+    assignee_name: Optional[str] = None
+    department: Optional[str] = None
+
+class PreSiteJob(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    job_no: str
+    client_name: str
+    site_address: str
+    rep: str
+    ppa_signed_date: Optional[str] = None
+    contract_value: Optional[float] = None
+    client_liaison: Optional[str] = None
+    status: str = "new_deal_setup"  # new_deal_setup, presite, completed
+    tasks: List[PreSiteTask] = []
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class PreSiteJobCreate(BaseModel):
+    job_no: str
+    client_name: str
+    site_address: str
+    rep: str
+    ppa_signed_date: Optional[str] = None
+    contract_value: Optional[float] = None
+    client_liaison: Optional[str] = None
+
+class PreSiteJobUpdate(BaseModel):
+    job_no: Optional[str] = None
+    client_name: Optional[str] = None
+    site_address: Optional[str] = None
+    rep: Optional[str] = None
+    ppa_signed_date: Optional[str] = None
+    contract_value: Optional[float] = None
+    client_liaison: Optional[str] = None
+    status: Optional[str] = None
+
+class PreSiteTaskUpdate(BaseModel):
+    status: Optional[str] = None
+    completed_date: Optional[str] = None
+    assignee_id: Optional[str] = None
+    assignee_name: Optional[str] = None
+    department: Optional[str] = None
+
 # Helper functions
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
