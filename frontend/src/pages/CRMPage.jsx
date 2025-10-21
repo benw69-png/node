@@ -25,7 +25,8 @@ export default function CRMPage({ user, onLogout }) {
     notes: '',
     budget: 0,
     address: '',
-    job_type: ''
+    job_type: '',
+    sales_rep: ''
   });
 
   useEffect(() => {
