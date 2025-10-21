@@ -23,7 +23,9 @@ export default function CRMPage({ user, onLogout }) {
     status: 'new',
     source: '',
     notes: '',
-    budget: 0
+    budget: 0,
+    address: '',
+    job_type: ''
   });
 
   useEffect(() => {
