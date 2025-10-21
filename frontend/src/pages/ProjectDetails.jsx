@@ -371,20 +371,24 @@ export default function ProjectDetails({ user, onLogout }) {
                         
                         {milestone.status !== 'completed' && (isAdmin || isSupervisor) && (
                           <div className="flex gap-2 mt-3">
-                            <Input
-                              type="text"
-                              placeholder="Ordered/Booked for..."
-                              value={milestone.ordered_booked_for || ''}
-                              onChange={async (e) => {
-                                try {
-                                  await api.put(`/milestones/${milestone.id}`, { ordered_booked_for: e.target.value });
-                                  loadProjectData();
-                                } catch (error) {
-                                  toast.error('Failed to update');
-                                }
-                              }}
-                              className="flex-1 text-sm"
-                            />
+                            <div className="flex-1">
+                              <Input
+                                type="date"
+                                value={milestone.ordered_booked_for || ''}
+                                onChange={async (e) => {
+                                  try {
+                                    await api.put(`/milestones/${milestone.id}`, { ordered_booked_for: e.target.value });
+                                    loadProjectData();
+                                    toast.success('Order date updated');
+                                  } catch (error) {
+                                    toast.error('Failed to update');
+                                  }
+                                }}
+                                className="text-sm"
+                                data-testid={`ordered-date-${milestone.id}`}
+                              />
+                              <label className="text-xs text-slate-500 mt-1">Ordered/Booked For</label>
+                            </div>
                             <Button
                               onClick={async () => {
                                 try {
@@ -396,7 +400,7 @@ export default function ProjectDetails({ user, onLogout }) {
                                 }
                               }}
                               size="sm"
-                              className="bg-green-600 hover:bg-green-700"
+                              className="bg-green-600 hover:bg-green-700 self-start"
                               data-testid={`complete-milestone-${milestone.id}`}
                             >
                               Mark Complete
