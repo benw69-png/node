@@ -159,6 +159,8 @@ class Lead(BaseModel):
     assigned_to: Optional[str] = None
     notes: Optional[str] = None
     budget: Optional[float] = None
+    address: Optional[str] = None
+    job_type: Optional[str] = None  # single_storey, double_storey, multi_unit_single, multi_unit_double
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class LeadCreate(BaseModel):
@@ -170,6 +172,8 @@ class LeadCreate(BaseModel):
     assigned_to: Optional[str] = None
     notes: Optional[str] = None
     budget: Optional[float] = None
+    address: Optional[str] = None
+    job_type: Optional[str] = None
 
 class Selection(BaseModel):
     model_config = ConfigDict(extra="ignore")
