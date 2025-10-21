@@ -313,6 +313,32 @@ export default function LeadDetails({ user, onLogout }) {
                       <Input
                         value={editedLead.address || ''}
                         onChange={(e) => setEditedLead({ ...editedLead, address: e.target.value })}
+                        placeholder="Enter full address"
+                        data-testid="edit-lead-address"
+                      />
+                    </div>
+                    <div>
+                      <Label>Job Type</Label>
+                      <select
+                        className="w-full px-3 py-2 border border-slate-300 rounded-md"
+                        value={editedLead.job_type || ''}
+                        onChange={(e) => setEditedLead({ ...editedLead, job_type: e.target.value })}
+                        data-testid="edit-lead-job-type"
+                      >
+                        <option value="">Select Job Type</option>
+                        <option value="single_storey">Single Storey</option>
+                        <option value="double_storey">Double Storey</option>
+                        <option value="multi_unit_single">Multi Unit Single</option>
+                        <option value="multi_unit_double">Multi Unit Double</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label>Address</Label>
+                      <Input
+                        value={editedLead.address || ''}
+                        onChange={(e) => setEditedLead({ ...editedLead, address: e.target.value })}
                         data-testid="edit-lead-address"
                       />
                     </div>
