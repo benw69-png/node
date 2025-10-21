@@ -120,6 +120,76 @@ export default function CRMPage({ user, onLogout }) {
     completed: leads.filter(l => l.status === 'completed')
   };
 
+  // Draggable Lead Card Component
+  const DraggableLeadCard = ({ lead }) => {
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+      id: lead.id,
+    });
+
+    const style = {
+      transform: CSS.Transform.toString(transform),
+      transition,
+      opacity: isDragging ? 0.5 : 1,
+    };
+
+    const budgetColor = lead.status === 'new' ? 'text-emerald-600' :
+                        lead.status === 'contacted' ? 'text-blue-600' :
+                        lead.status === 'plan_design' ? 'text-yellow-600' :
+                        lead.status === 'qualified' ? 'text-indigo-600' :
+                        lead.status === 'proposal_sent' ? 'text-purple-600' :
+                        lead.status === 'won' ? 'text-green-600' :
+                        lead.status === 'completed' ? 'text-slate-600' : 'text-red-600';
+
+    return (
+      <div
+        ref={setNodeRef}
+        style={style}
+        {...attributes}
+        {...listeners}
+        className="bg-white rounded-lg p-4 shadow-sm border border-slate-200 hover:shadow-md cursor-grab active:cursor-grabbing transition-all"
+        data-testid={`lead-card-${lead.id}`}
+      >
+        <div onClick={(e) => { e.stopPropagation(); navigate(`/leads/${lead.id}`); }} className="cursor-pointer">
+          <h4 className="font-semibold text-slate-900 mb-2">{lead.name}</h4>
+          <div className="flex items-center gap-2 text-xs text-slate-600 mb-2">
+            <span className="flex items-center gap-1">
+              <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+              </svg>
+              {lead.email}
+            </span>
+          </div>
+          <div className="text-xs text-slate-500 mb-2">{lead.phone}</div>
+          {lead.budget > 0 && (
+            <div className={`text-sm font-semibold ${budgetColor}`}>
+              ${lead.budget.toLocaleString()}
+            </div>
+          )}
+        </div>
+        <select
+          className="w-full mt-3 text-xs px-2 py-1.5 border border-slate-300 rounded"
+          value={lead.status}
+          onClick={(e) => e.stopPropagation()}
+          onChange={(e) => {
+            e.stopPropagation();
+            handleUpdateLeadStatus(lead.id, e.target.value);
+          }}
+          data-testid={`lead-status-${lead.id}`}
+        >
+          <option value="new">New Lead</option>
+          <option value="contacted">Initial Contact Made</option>
+          <option value="plan_design">Plan Design</option>
+          <option value="qualified">Qualified</option>
+          <option value="proposal_sent">Costing Presented</option>
+          <option value="won">PPA Sign Up</option>
+          <option value="completed">Contracts/Prestart/Slab Down</option>
+          <option value="lost">Lost</option>
+        </select>
+      </div>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Mobile Menu Button */}
