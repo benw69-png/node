@@ -258,6 +258,7 @@ export default function ProjectDetails({ user, onLogout }) {
                   )}
                   {(isAdmin || isSupervisor) && (
                     <Dialog open={showMilestoneDialog} onOpenChange={setShowMilestoneDialog}>
+                      <DialogTrigger asChild>
                     <DialogTrigger asChild>
                       <Button size="sm" data-testid="add-milestone-button">
                         <Plus className="w-4 h-4 mr-2" />
