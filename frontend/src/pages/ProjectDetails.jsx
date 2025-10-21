@@ -259,13 +259,12 @@ export default function ProjectDetails({ user, onLogout }) {
                   {(isAdmin || isSupervisor) && (
                     <Dialog open={showMilestoneDialog} onOpenChange={setShowMilestoneDialog}>
                       <DialogTrigger asChild>
-                    <DialogTrigger asChild>
-                      <Button size="sm" data-testid="add-milestone-button">
-                        <Plus className="w-4 h-4 mr-2" />
-                        Add Onsite Task
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent>
+                        <Button size="sm" data-testid="add-milestone-button">
+                          <Plus className="w-4 h-4 mr-2" />
+                          Add Onsite Task
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
                       <DialogHeader>
                         <DialogTitle>Create Onsite Task</DialogTitle>
                       </DialogHeader>
