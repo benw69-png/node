@@ -95,9 +95,11 @@ class Milestone(BaseModel):
     project_id: str
     name: str
     due_date: str
-    status: str  # pending, in_progress, completed, delayed
+    status: str  # pending, ordered, in_progress, completed, delayed
     completion_percentage: int = 0
     notes: Optional[str] = None
+    ordered_booked_for: Optional[str] = None  # Date or person name
+    completed_date: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class MilestoneCreate(BaseModel):
@@ -106,6 +108,7 @@ class MilestoneCreate(BaseModel):
     due_date: str
     status: str = "pending"
     notes: Optional[str] = None
+    ordered_booked_for: Optional[str] = None
 
 class Document(BaseModel):
     model_config = ConfigDict(extra="ignore")
