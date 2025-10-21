@@ -289,6 +289,16 @@ export default function ProjectDetails({ user, onLogout }) {
                           />
                         </div>
                         <div>
+                          <Label>Ordered/Booked For (Optional)</Label>
+                          <Input
+                            type="text"
+                            placeholder="e.g., 15/01/2025 or John Smith"
+                            data-testid="milestone-ordered-input"
+                            value={newMilestone.ordered_booked_for || ''}
+                            onChange={(e) => setNewMilestone({ ...newMilestone, ordered_booked_for: e.target.value })}
+                          />
+                        </div>
+                        <div>
                           <Label>Status</Label>
                           <select
                             data-testid="milestone-status-select"
