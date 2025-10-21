@@ -707,6 +707,48 @@ export default function LeadDetails({ user, onLogout }) {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Add Job Type Dialog */}
+      <Dialog open={showAddJobType} onOpenChange={setShowAddJobType}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add New Job Type</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Job Type Name (internal)</Label>
+              <Input
+                placeholder="e.g. triple_storey"
+                value={newJobType.name}
+                onChange={(e) => setNewJobType({ ...newJobType, name: e.target.value.toLowerCase().replace(/\s+/g, '_') })}
+                data-testid="new-job-type-name"
+              />
+              <p className="text-xs text-slate-500 mt-1">Use lowercase with underscores (e.g. triple_storey)</p>
+            </div>
+            <div>
+              <Label>Display Name</Label>
+              <Input
+                placeholder="e.g. Triple Storey"
+                value={newJobType.display_name}
+                onChange={(e) => setNewJobType({ ...newJobType, display_name: e.target.value })}
+                data-testid="new-job-type-display-name"
+              />
+              <p className="text-xs text-slate-500 mt-1">This is what users will see</p>
+            </div>
+            <div className="flex gap-3">
+              <Button onClick={handleAddJobType} className="flex-1" data-testid="submit-job-type">
+                Add Job Type
+              </Button>
+              <Button onClick={() => {
+                setShowAddJobType(false);
+                setNewJobType({ name: '', display_name: '' });
+              }} variant="outline">
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
