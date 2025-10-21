@@ -367,8 +367,14 @@ export default function CRMPage({ user, onLogout }) {
         </div>
 
         {/* Kanban Board */}
-        <div className="overflow-x-auto pb-4">
-          <div className="flex gap-4 min-w-max">
+        <DndContext 
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          onDragEnd={handleDragEnd}
+        >
+          <div className="overflow-x-auto pb-4">
+            <SortableContext items={Object.keys(groupedLeads)} strategy={verticalListSortingStrategy}>
+              <div className="flex gap-4 min-w-max">
             {/* New Lead Column */}
             <div className="w-80 flex-shrink-0">
               <div className="bg-gradient-to-br from-emerald-400 to-teal-500 rounded-t-lg p-4 text-white">
