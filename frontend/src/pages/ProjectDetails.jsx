@@ -328,17 +328,72 @@ export default function ProjectDetails({ user, onLogout }) {
                   milestones.map((milestone) => (
                     <div key={milestone.id} className="timeline-item" data-testid={`milestone-${milestone.id}`}>
                       <div className="timeline-dot"></div>
-                      <div className="bg-slate-50 rounded-lg p-4">
+                      <div className={`bg-slate-50 rounded-lg p-4 ${milestone.status === 'completed' ? 'opacity-60' : ''}`}>
                         <div className="flex items-start justify-between mb-2">
                           <h3 className="font-semibold text-slate-900">{milestone.name}</h3>
                           <span className={`status-badge status-${milestone.status}`}>
                             {milestone.status.replace('_', ' ')}
                           </span>
                         </div>
-                        <p className="text-sm text-slate-600 mb-2">Due: {milestone.due_date}</p>
+                        
+                        <div className="grid grid-cols-2 gap-3 text-sm mb-3">
+                          <div>
+                            <span className="text-slate-600">Due:</span>
+                            <span className="ml-2 font-medium">{milestone.due_date || 'Not set'}</span>
+                          </div>
+                          {milestone.ordered_booked_for && (
+                            <div>
+                              <span className="text-slate-600">Ordered/Booked:</span>
+                              <span className="ml-2 font-medium text-blue-600">{milestone.ordered_booked_for}</span>
+                            </div>
+                          )}
+                          {milestone.completed_date && (
+                            <div>
+                              <span className="text-slate-600">Completed:</span>
+                              <span className="ml-2 font-medium text-green-600">{milestone.completed_date}</span>
+                            </div>
+                          )}
+                        </div>
+                        
                         {milestone.notes && (
-                          <p className="text-sm text-slate-600">{milestone.notes}</p>
+                          <p className="text-sm text-slate-600 mb-3">{milestone.notes}</p>
                         )}
+                        
+                        {milestone.status !== 'completed' && (isAdmin || isSupervisor) && (
+                          <div className="flex gap-2 mt-3">
+                            <Input
+                              type="text"
+                              placeholder="Ordered/Booked for..."
+                              value={milestone.ordered_booked_for || ''}
+                              onChange={async (e) => {
+                                try {
+                                  await api.put(`/milestones/${milestone.id}`, { ordered_booked_for: e.target.value });
+                                  loadProjectData();
+                                } catch (error) {
+                                  toast.error('Failed to update');
+                                }
+                              }}
+                              className="flex-1 text-sm"
+                            />
+                            <Button
+                              onClick={async () => {
+                                try {
+                                  await api.post(`/milestones/${milestone.id}/complete`);
+                                  toast.success('Task completed! Progress updated.');
+                                  loadProjectData();
+                                } catch (error) {
+                                  toast.error('Failed to complete task');
+                                }
+                              }}
+                              size="sm"
+                              className="bg-green-600 hover:bg-green-700"
+                              data-testid={`complete-milestone-${milestone.id}`}
+                            >
+                              Mark Complete
+                            </Button>
+                          </div>
+                        )}
+                        
                         <div className="mt-3">
                           <div className="flex items-center justify-between text-xs text-slate-600 mb-1">
                             <span>Progress</span>
