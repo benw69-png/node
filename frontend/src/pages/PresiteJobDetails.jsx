@@ -16,6 +16,8 @@ export default function PresiteJobDetails({ user, onLogout }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [editingTaskId, setEditingTaskId] = useState(null);
+  const [taskDates, setTaskDates] = useState({});
 
   useEffect(() => {
     loadJob();
@@ -25,6 +27,15 @@ export default function PresiteJobDetails({ user, onLogout }) {
     try {
       const response = await api.get(`/presite-jobs/${jobId}`);
       setJob(response.data);
+      
+      // Initialize task dates from existing data
+      const dates = {};
+      response.data.tasks.forEach(task => {
+        if (task.completed_date) {
+          dates[task.id] = task.completed_date;
+        }
+      });
+      setTaskDates(dates);
     } catch (error) {
       toast.error('Failed to load job details');
       navigate('/presite');
@@ -33,13 +44,25 @@ export default function PresiteJobDetails({ user, onLogout }) {
     }
   };
 
+  const handleTaskDateChange = (taskId, date) => {
+    setTaskDates(prev => ({
+      ...prev,
+      [taskId]: date
+    }));
+  };
+
   const handleTaskStatusChange = async (taskId, newStatus) => {
     try {
+      const completedDate = newStatus === 'completed' 
+        ? (taskDates[taskId] || new Date().toISOString().split('T')[0])
+        : null;
+        
       await api.put(`/presite-jobs/${jobId}/tasks/${taskId}`, {
         status: newStatus,
-        completed_date: newStatus === 'completed' ? new Date().toISOString().split('T')[0] : null
+        completed_date: completedDate
       });
       toast.success('Task updated successfully');
+      setEditingTaskId(null);
       loadJob(); // Reload to see auto-progression
     } catch (error) {
       toast.error('Failed to update task');
