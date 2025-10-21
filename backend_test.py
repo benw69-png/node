@@ -789,6 +789,9 @@ class ConstructionManagementTester:
         self.test_variation_management()
         self.test_users_endpoint()
         
+        # Delete functionality tests
+        self.test_delete_project_functionality()
+        
         # Print summary
         print(f"\n📊 Test Results: {self.tests_passed}/{self.tests_run} tests passed")
         
