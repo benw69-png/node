@@ -295,6 +295,14 @@ export default function CRMPage({ user, onLogout }) {
             <TrendingUp className="w-5 h-5" />
             CRM & Leads
           </a>
+          <a href="/new-deal-setup" className="sidebar-item" data-testid="nav-new-deal">
+            <Briefcase className="w-5 h-5" />
+            New Deal Set Up
+          </a>
+          <a href="/presite" className="sidebar-item" data-testid="nav-presite">
+            <FileText className="w-5 h-5" />
+            Presite
+          </a>
         </nav>
         <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-700">
           <div className="flex items-center gap-3 mb-3">
