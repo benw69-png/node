@@ -644,6 +644,42 @@ async def get_users(current_user: dict = Depends(get_current_user)):
             u['created_at'] = datetime.fromisoformat(u['created_at'])
     return users
 
+# Timeline Template Routes
+@api_router.get("/timeline-templates")
+async def get_timeline_templates(current_user: dict = Depends(get_current_user)):
+    """Get all timeline templates"""
+    templates = await db.timeline_templates.find({}, {"_id": 0}).to_list(1000)
+    return templates
+
+@api_router.post("/projects/{project_id}/apply-timeline")
+async def apply_timeline_to_project(project_id: str, template_name: str, current_user: dict = Depends(get_current_user)):
+    """Apply a timeline template to a project (creates all milestones)"""
+    if current_user['role'] not in ['admin', 'supervisor']:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Get template
+    template = await db.timeline_templates.find_one({"name": template_name}, {"_id": 0})
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+    
+    # Create all milestones from template
+    created_count = 0
+    for task in template['tasks']:
+        milestone = Milestone(
+            project_id=project_id,
+            name=task['name'],
+            due_date="",  # To be set by user
+            status="pending",
+            completion_percentage=0,
+            notes=f"Category: {task['category']}"
+        )
+        doc = milestone.model_dump()
+        doc['created_at'] = doc['created_at'].isoformat()
+        await db.milestones.insert_one(doc)
+        created_count += 1
+    
+    return {"success": True, "message": f"Created {created_count} onsite tasks from {template_name} template"}
+
 # Task Management Routes
 TASK_TEMPLATES = [
     {"sequence": 1, "name": "New Lead - Information Entry", "category": "Sales", "department": "Sales", "assignee_name": None, "checklist": ["Input Client information", "Specify dwelling type", "Initial contact made with Client"], "days_to_complete": 1},
