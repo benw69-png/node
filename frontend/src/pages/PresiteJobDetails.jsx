@@ -3,11 +3,12 @@ import { api } from '@/App';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { LayoutDashboard, FolderKanban, TrendingUp, LogOut, Menu, X, HardHat, Briefcase, FileText, ArrowLeft, CheckCircle2, Circle, Clock } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, TrendingUp, LogOut, Menu, X, HardHat, Briefcase, FileText, ArrowLeft, CheckCircle2, Circle, Clock, Calendar as CalendarIcon } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 export default function PresiteJobDetails({ user, onLogout }) {
   const navigate = useNavigate();
