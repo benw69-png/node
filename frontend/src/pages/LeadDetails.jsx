@@ -28,6 +28,9 @@ export default function LeadDetails({ user, onLogout }) {
   const [newDocument, setNewDocument] = useState({ name: '', type: 'contract', content: '' });
   const [newPhoto, setNewPhoto] = useState({ caption: '', content: '' });
   const [newNote, setNewNote] = useState({ content: '' });
+  const [jobTypes, setJobTypes] = useState([]);
+  const [showAddJobType, setShowAddJobType] = useState(false);
+  const [newJobType, setNewJobType] = useState({ name: '', display_name: '' });
 
   useEffect(() => {
     loadLeadData();
