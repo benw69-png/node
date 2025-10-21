@@ -378,6 +378,37 @@ async def update_project(project_id: str, updates: dict, current_user: dict = De
         project['created_at'] = datetime.fromisoformat(project['created_at'])
     return Project(**project)
 
+@api_router.delete("/projects/{project_id}")
+async def delete_project(project_id: str, current_user: dict = Depends(get_current_user)):
+    """Delete a project and all associated data (admin only)"""
+    if current_user['role'] != 'admin':
+        raise HTTPException(status_code=403, detail="Only admin can delete projects")
+    
+    # Delete project
+    result = await db.projects.delete_one({"id": project_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    # Delete associated milestones
+    await db.milestones.delete_many({"project_id": project_id})
+    
+    # Delete associated documents
+    await db.documents.delete_many({"project_id": project_id})
+    
+    # Delete associated inspections
+    await db.inspections.delete_many({"project_id": project_id})
+    
+    # Delete associated selections
+    await db.selections.delete_many({"project_id": project_id})
+    
+    # Delete associated variations
+    await db.variations.delete_many({"project_id": project_id})
+    
+    # Delete associated tasks
+    await db.tasks.delete_many({"project_id": project_id})
+    
+    return {"success": True, "message": "Project and all associated data deleted successfully"}
+
 # Milestone routes
 @api_router.post("/milestones", response_model=Milestone)
 async def create_milestone(milestone_input: MilestoneCreate, current_user: dict = Depends(get_current_user)):
