@@ -379,6 +379,21 @@ export default function CRMPage({ user, onLogout }) {
                   </select>
                 </div>
                 <div>
+                  <Label>Sales Rep</Label>
+                  <select
+                    className="w-full px-3 py-2 border border-slate-300 rounded-md"
+                    value={newLead.sales_rep}
+                    onChange={(e) => setNewLead({ ...newLead, sales_rep: e.target.value })}
+                    data-testid="lead-sales-rep-input"
+                  >
+                    <option value="">Select Sales Rep</option>
+                    <option value="rep1">Sales Rep 1</option>
+                    <option value="rep2">Sales Rep 2</option>
+                    <option value="rep3">Sales Rep 3</option>
+                    <option value="rep4">Sales Rep 4</option>
+                  </select>
+                </div>
+                <div>
                   <Label>Notes</Label>
                   <textarea
                     data-testid="lead-notes-input"
