@@ -130,6 +130,18 @@ function App() {
             path="/workflow-admin"
             element={user && user.role === 'admin' ? <WorkflowAdmin user={user} onLogout={handleLogout} /> : <Navigate to="/" />}
           />
+          <Route
+            path="/new-deal-setup"
+            element={user ? <NewDealSetUp user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/presite"
+            element={user ? <PresitePage user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/presite/:jobId"
+            element={user ? <PresiteJobDetails user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
+          />
         </Routes>
       </BrowserRouter>
     </div>
