@@ -434,6 +434,311 @@ class ConstructionManagementTester:
             else:
                 self.log_test("Get users - customer (should fail)", False, f"Expected 403, got {status}")
 
+    def test_presite_job_management(self):
+        """Test PreSite Job Management API endpoints comprehensively"""
+        print("\n🔍 Testing PreSite Job Management...")
+        
+        if 'admin' not in self.tokens:
+            print("⚠️ Skipping PreSite job tests - no admin token")
+            return
+
+        # Test 1: Create PreSite Job with all required fields
+        print("  📝 Testing PreSite Job Creation...")
+        job_data = {
+            "job_no": "PSJ-2025-001",
+            "client_name": "Acme Construction Ltd",
+            "site_address": "123 Builder Street, Construction City, NSW 2000",
+            "rep": "Sarah Johnson",
+            "ppa_signed_date": "2025-01-15",
+            "contract_value": 850000.00,
+            "client_liaison": "Michael Chen"
+        }
+        
+        success, response, status = self.make_request('POST', 'presite-jobs', job_data, 
+                                                    token=self.tokens['admin'], expected_status=200)
+        if success and 'id' in response:
+            self.test_data['presite_job'] = response
+            self.log_test("Create PreSite job with all fields", True)
+            
+            # Verify 24 automated tasks are created
+            if 'tasks' in response and len(response['tasks']) == 24:
+                self.log_test("Automated task generation (24 tasks)", True)
+                
+                # Verify task organization by categories
+                planning_tasks = [t for t in response['tasks'] if t['category'] == 'planning']
+                contract_tasks = [t for t in response['tasks'] if t['category'] == 'contract']
+                prestart_var_tasks = [t for t in response['tasks'] if t['category'] == 'prestart_variations']
+                final_plans_tasks = [t for t in response['tasks'] if t['category'] == 'final_plans']
+                
+                if len(planning_tasks) == 3:
+                    self.log_test("Planning phase tasks (3 tasks)", True)
+                else:
+                    self.log_test("Planning phase tasks (3 tasks)", False, f"Expected 3, got {len(planning_tasks)}")
+                
+                if len(contract_tasks) == 3:
+                    self.log_test("Contract phase tasks (3 tasks)", True)
+                else:
+                    self.log_test("Contract phase tasks (3 tasks)", False, f"Expected 3, got {len(contract_tasks)}")
+                
+                if len(prestart_var_tasks) == 9:
+                    self.log_test("Prestart Variations tasks (9 tasks)", True)
+                else:
+                    self.log_test("Prestart Variations tasks (9 tasks)", False, f"Expected 9, got {len(prestart_var_tasks)}")
+                
+                if len(final_plans_tasks) == 9:
+                    self.log_test("Final Plans tasks (9 tasks)", True)
+                else:
+                    self.log_test("Final Plans tasks (9 tasks)", False, f"Expected 9, got {len(final_plans_tasks)}")
+                
+                # Verify initial job status
+                if response.get('status') == 'new_deal_setup':
+                    self.log_test("Initial job status (new_deal_setup)", True)
+                else:
+                    self.log_test("Initial job status (new_deal_setup)", False, f"Expected 'new_deal_setup', got '{response.get('status')}'")
+                    
+            else:
+                self.log_test("Automated task generation (24 tasks)", False, f"Expected 24 tasks, got {len(response.get('tasks', []))}")
+        else:
+            self.log_test("Create PreSite job with all fields", False, f"Status: {status}, Response: {response}")
+
+        # Test 2: Create job with minimal required fields only
+        minimal_job_data = {
+            "job_no": "PSJ-2025-002",
+            "client_name": "Minimal Client Corp",
+            "site_address": "456 Simple Street, Basic City",
+            "rep": "John Smith"
+        }
+        
+        success, response, status = self.make_request('POST', 'presite-jobs', minimal_job_data, 
+                                                    token=self.tokens['admin'], expected_status=200)
+        if success and 'id' in response:
+            self.test_data['minimal_presite_job'] = response
+            self.log_test("Create PreSite job with minimal fields", True)
+        else:
+            self.log_test("Create PreSite job with minimal fields", False, f"Status: {status}, Response: {response}")
+
+        # Test 3: Duplicate job_no prevention
+        duplicate_job_data = {
+            "job_no": "PSJ-2025-001",  # Same as first job
+            "client_name": "Duplicate Client",
+            "site_address": "789 Duplicate Street",
+            "rep": "Jane Doe"
+        }
+        
+        success, response, status = self.make_request('POST', 'presite-jobs', duplicate_job_data, 
+                                                    token=self.tokens['admin'], expected_status=400)
+        if status == 400:
+            self.log_test("Duplicate job_no prevention", True)
+        else:
+            self.log_test("Duplicate job_no prevention", False, f"Expected 400, got {status}")
+
+        # Test 4: Get all PreSite jobs
+        print("  📋 Testing PreSite Job Retrieval...")
+        success, response, status = self.make_request('GET', 'presite-jobs', token=self.tokens['admin'])
+        if success and isinstance(response, list) and len(response) >= 2:
+            self.log_test("Get all PreSite jobs", True)
+        else:
+            self.log_test("Get all PreSite jobs", False, f"Status: {status}, Expected list with >=2 jobs, got: {type(response)} with {len(response) if isinstance(response, list) else 'N/A'} items")
+
+        # Test 5: Get specific PreSite job by ID
+        if 'presite_job' in self.test_data:
+            job_id = self.test_data['presite_job']['id']
+            success, response, status = self.make_request('GET', f'presite-jobs/{job_id}', token=self.tokens['admin'])
+            if success and response.get('id') == job_id:
+                self.log_test("Get specific PreSite job by ID", True)
+                
+                # Verify all fields are returned correctly
+                expected_fields = ['id', 'job_no', 'client_name', 'site_address', 'rep', 'status', 'tasks', 'created_at', 'updated_at']
+                missing_fields = [field for field in expected_fields if field not in response]
+                if not missing_fields:
+                    self.log_test("All required fields returned", True)
+                else:
+                    self.log_test("All required fields returned", False, f"Missing fields: {missing_fields}")
+            else:
+                self.log_test("Get specific PreSite job by ID", False, f"Status: {status}, Response: {response}")
+
+        # Test 6: Test 404 for non-existent job
+        fake_job_id = "non-existent-job-id-12345"
+        success, response, status = self.make_request('GET', f'presite-jobs/{fake_job_id}', 
+                                                    token=self.tokens['admin'], expected_status=404)
+        if status == 404:
+            self.log_test("404 for non-existent job", True)
+        else:
+            self.log_test("404 for non-existent job", False, f"Expected 404, got {status}")
+
+        # Test 7: Update PreSite job
+        print("  ✏️ Testing PreSite Job Updates...")
+        if 'presite_job' in self.test_data:
+            job_id = self.test_data['presite_job']['id']
+            update_data = {
+                "contract_value": 950000.00,
+                "client_liaison": "Updated Liaison Name"
+            }
+            
+            success, response, status = self.make_request('PUT', f'presite-jobs/{job_id}', update_data, 
+                                                        token=self.tokens['admin'], expected_status=200)
+            if success and response.get('contract_value') == 950000.00:
+                self.log_test("Update PreSite job fields", True)
+                
+                # Verify updated_at timestamp changes
+                original_updated_at = self.test_data['presite_job'].get('updated_at')
+                new_updated_at = response.get('updated_at')
+                if new_updated_at != original_updated_at:
+                    self.log_test("Updated_at timestamp changes", True)
+                else:
+                    self.log_test("Updated_at timestamp changes", False, "Timestamp did not change")
+            else:
+                self.log_test("Update PreSite job fields", False, f"Status: {status}, Response: {response}")
+
+        # Test 8: Task Auto-Progression
+        print("  🔄 Testing Task Auto-Progression...")
+        if 'presite_job' in self.test_data:
+            job_id = self.test_data['presite_job']['id']
+            
+            # Get the first task
+            success, job_response, status = self.make_request('GET', f'presite-jobs/{job_id}', token=self.tokens['admin'])
+            if success and 'tasks' in job_response:
+                tasks = job_response['tasks']
+                first_task = tasks[0]
+                first_task_id = first_task['id']
+                
+                # Mark first task as 'in_progress'
+                task_update = {"status": "in_progress"}
+                success, response, status = self.make_request('PUT', f'presite-jobs/{job_id}/tasks/{first_task_id}', 
+                                                            task_update, token=self.tokens['admin'])
+                if success:
+                    self.log_test("Mark first task as in_progress", True)
+                else:
+                    self.log_test("Mark first task as in_progress", False, f"Status: {status}, Response: {response}")
+                
+                # Mark first task as 'completed' and verify second task auto-activates
+                task_update = {"status": "completed"}
+                success, response, status = self.make_request('PUT', f'presite-jobs/{job_id}/tasks/{first_task_id}', 
+                                                            task_update, token=self.tokens['admin'])
+                if success:
+                    self.log_test("Mark first task as completed", True)
+                    
+                    # Verify completed_date is set
+                    updated_tasks = response.get('tasks', [])
+                    if updated_tasks:
+                        completed_task = next((t for t in updated_tasks if t['id'] == first_task_id), None)
+                        if completed_task and completed_task.get('completed_date'):
+                            self.log_test("Completed_date set on task completion", True)
+                        else:
+                            self.log_test("Completed_date set on task completion", False, "No completed_date found")
+                        
+                        # Verify second task auto-activates to 'in_progress'
+                        if len(updated_tasks) > 1:
+                            second_task = updated_tasks[1]
+                            if second_task.get('status') == 'in_progress':
+                                self.log_test("Second task auto-activates to in_progress", True)
+                            else:
+                                self.log_test("Second task auto-activates to in_progress", False, f"Second task status: {second_task.get('status')}")
+                        else:
+                            self.log_test("Second task auto-activates to in_progress", False, "No second task found")
+                else:
+                    self.log_test("Mark first task as completed", False, f"Status: {status}, Response: {response}")
+
+        # Test 9: Complete several tasks in sequence
+        print("  🔄 Testing Sequential Task Completion...")
+        if 'presite_job' in self.test_data:
+            job_id = self.test_data['presite_job']['id']
+            
+            # Complete tasks 2-5 in sequence
+            for task_sequence in range(2, 6):  # Complete tasks 2, 3, 4, 5
+                # Get current job state
+                success, job_response, status = self.make_request('GET', f'presite-jobs/{job_id}', token=self.tokens['admin'])
+                if success and 'tasks' in job_response:
+                    tasks = job_response['tasks']
+                    current_task = next((t for t in tasks if t['sequence'] == task_sequence), None)
+                    
+                    if current_task:
+                        task_id = current_task['id']
+                        task_update = {"status": "completed"}
+                        success, response, status = self.make_request('PUT', f'presite-jobs/{job_id}/tasks/{task_id}', 
+                                                                    task_update, token=self.tokens['admin'])
+                        if success:
+                            self.log_test(f"Complete task {task_sequence} in sequence", True)
+                        else:
+                            self.log_test(f"Complete task {task_sequence} in sequence", False, f"Status: {status}")
+                            break
+                    else:
+                        self.log_test(f"Complete task {task_sequence} in sequence", False, f"Task {task_sequence} not found")
+                        break
+
+        # Test 10: Complete all 24 tasks and verify job status changes to 'presite'
+        print("  🏁 Testing Complete Workflow (All 24 Tasks)...")
+        if 'minimal_presite_job' in self.test_data:
+            job_id = self.test_data['minimal_presite_job']['id']
+            
+            # Complete all 24 tasks
+            all_completed = True
+            for task_sequence in range(1, 25):  # Tasks 1-24
+                # Get current job state
+                success, job_response, status = self.make_request('GET', f'presite-jobs/{job_id}', token=self.tokens['admin'])
+                if success and 'tasks' in job_response:
+                    tasks = job_response['tasks']
+                    current_task = next((t for t in tasks if t['sequence'] == task_sequence), None)
+                    
+                    if current_task and current_task.get('status') != 'completed':
+                        task_id = current_task['id']
+                        task_update = {"status": "completed"}
+                        success, response, status = self.make_request('PUT', f'presite-jobs/{job_id}/tasks/{task_id}', 
+                                                                    task_update, token=self.tokens['admin'])
+                        if not success:
+                            all_completed = False
+                            self.log_test(f"Complete all tasks - failed at task {task_sequence}", False, f"Status: {status}")
+                            break
+                else:
+                    all_completed = False
+                    self.log_test("Complete all tasks - failed to get job state", False, f"Status: {status}")
+                    break
+            
+            if all_completed:
+                # Verify job status changed to 'presite'
+                success, job_response, status = self.make_request('GET', f'presite-jobs/{job_id}', token=self.tokens['admin'])
+                if success and job_response.get('status') == 'presite':
+                    self.log_test("Job status changes to 'presite' after all tasks completed", True)
+                else:
+                    self.log_test("Job status changes to 'presite' after all tasks completed", False, f"Status: {job_response.get('status') if success else 'Failed to get job'}")
+
+        # Test 11: Presite Status Filter
+        print("  🔍 Testing Presite Status Filter...")
+        success, response, status = self.make_request('GET', 'presite-jobs/status/presite', token=self.tokens['admin'])
+        if success and isinstance(response, list):
+            self.log_test("Get jobs with presite status", True)
+            
+            # Verify only presite status jobs are returned
+            non_presite_jobs = [job for job in response if job.get('status') != 'presite']
+            if not non_presite_jobs:
+                self.log_test("Only presite status jobs returned", True)
+            else:
+                self.log_test("Only presite status jobs returned", False, f"Found {len(non_presite_jobs)} non-presite jobs")
+        else:
+            self.log_test("Get jobs with presite status", False, f"Status: {status}, Response: {response}")
+
+        # Test 12: Job Deletion
+        print("  🗑️ Testing Job Deletion...")
+        if 'presite_job' in self.test_data:
+            job_id = self.test_data['presite_job']['id']
+            
+            success, response, status = self.make_request('DELETE', f'presite-jobs/{job_id}', 
+                                                        token=self.tokens['admin'], expected_status=200)
+            if success and response.get('success') == True:
+                self.log_test("Delete PreSite job", True)
+                
+                # Verify 404 on subsequent access
+                success, response, status = self.make_request('GET', f'presite-jobs/{job_id}', 
+                                                            token=self.tokens['admin'], expected_status=404)
+                if status == 404:
+                    self.log_test("404 on accessing deleted job", True)
+                else:
+                    self.log_test("404 on accessing deleted job", False, f"Expected 404, got {status}")
+            else:
+                self.log_test("Delete PreSite job", False, f"Status: {status}, Response: {response}")
+
+        print("  ✅ PreSite Job Management testing completed")
+
     def test_delete_project_functionality(self):
         """Test delete project functionality with comprehensive cascading deletion"""
         print("\n🔍 Testing Delete Project Functionality...")
