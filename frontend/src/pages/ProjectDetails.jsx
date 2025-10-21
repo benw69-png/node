@@ -236,7 +236,7 @@ export default function ProjectDetails({ user, onLogout }) {
           <TabsContent value="milestones">
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-slate-900">Project Milestones</h2>
+                <h2 className="text-xl font-bold text-slate-900">Onsite Tasks</h2>
                 {(isAdmin || isSupervisor) && (
                   <Dialog open={showMilestoneDialog} onOpenChange={setShowMilestoneDialog}>
                     <DialogTrigger asChild>
