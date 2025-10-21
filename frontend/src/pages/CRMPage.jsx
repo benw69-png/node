@@ -398,14 +398,20 @@ export default function CRMPage({ user, onLogout }) {
                   <select
                     className="w-full px-3 py-2 border border-slate-300 rounded-md"
                     value={newLead.job_type}
-                    onChange={(e) => setNewLead({ ...newLead, job_type: e.target.value })}
+                    onChange={(e) => {
+                      if (e.target.value === '__add_new__') {
+                        setShowAddJobType(true);
+                      } else {
+                        setNewLead({ ...newLead, job_type: e.target.value });
+                      }
+                    }}
                     data-testid="lead-job-type-input"
                   >
                     <option value="">Select Job Type</option>
-                    <option value="single_storey">Single Storey</option>
-                    <option value="double_storey">Double Storey</option>
-                    <option value="multi_unit_single">Multi Unit Single</option>
-                    <option value="multi_unit_double">Multi Unit Double</option>
+                    {jobTypes.map((jt) => (
+                      <option key={jt.id} value={jt.name}>{jt.display_name}</option>
+                    ))}
+                    <option value="__add_new__">+ Add New Job Type</option>
                   </select>
                 </div>
                 <div>
