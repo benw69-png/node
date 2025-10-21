@@ -102,66 +102,125 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Implement delete project functionality restricted to Admin users only. Delete button should appear in both Project Management page (in project list) and Project Details page. When deleting, show confirmation dialog and delete all associated data including tasks, leads, milestones, documents, photos, notes, and notifications."
+user_problem_statement: "Implement 'New Deal Set Up' and 'Presite' workflow management system. New Deal Set Up tab should allow users to create new jobs with basic information (Job No., Client Name, Site Address, Rep, PPA Signed Date, Contract Value, Client Liaison). Upon creation, automatically generate 24 workflow tasks organized in 4 phases: Planning (3 tasks), Contract (3 tasks), Prestart Variations (9 tasks), and Final Plans (9 tasks). Tasks should auto-progress to the next when completed. Presite page should display all jobs with task progress tracking. When all tasks are completed, job status automatically changes to 'presite'. Everyone should have access to both sections."
 
 backend:
-  - task: "Delete project endpoint with admin role check"
+  - task: "PreSiteJob and PreSiteTask models"
     implemented: true
-    working: true
+    working: "NA"
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Updated delete_project endpoint at line 381-422 to include comprehensive cascading deletion. Now deletes: project, milestones, documents, inspections, selections, variations, tasks, and for all associated lead_ids it also deletes lead_documents, lead_photos, lead_notes. Also deletes notifications related to the project. Admin role check already in place (line 384-385)."
-      - working: true
-        agent: "testing"
-        comment: "COMPREHENSIVE TESTING COMPLETED - All 15 delete project tests passed. ✅ Admin authorization working (admin can delete, non-admin gets 403 Forbidden). ✅ Authentication working (invalid token gets 401). ✅ Cascading deletion working perfectly - all associated data deleted: milestones, documents, inspections, selections, variations, tasks, lead_documents, lead_photos, lead_notes, notifications. ✅ Error handling working (404 for non-existent projects). ✅ Success response format correct. Created comprehensive test project with 10 associated data items and verified complete deletion. Backend implementation is robust and secure."
+        comment: "Added PreSiteJob and PreSiteTask models with fields for job info and task tracking. Models include job_no, client_name, site_address, rep, ppa_signed_date, contract_value, client_liaison, status, and tasks array."
+
+  - task: "Automated task generation function"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Created create_presite_tasks() function that generates 24 automated tasks: Planning Phase (DA/Planning Submitted, Approved, WD Complete), Contract Phase (Presented, Signed, Prestart Ready), Prestart Variations (9 sub-tasks), Final Plans (9 sub-tasks including Ready for Handover)."
+
+  - task: "PreSite job CRUD API endpoints"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented POST /presite-jobs (create with auto tasks), GET /presite-jobs (list all), GET /presite-jobs/{job_id} (get single), PUT /presite-jobs/{job_id} (update), DELETE /presite-jobs/{job_id} (delete), PUT /presite-jobs/{job_id}/tasks/{task_id} (update task with auto-progression), GET /presite-jobs/status/presite (get jobs in presite status)."
+
+  - task: "Task auto-progression logic"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "When a task is marked completed, it automatically sets completed_date and activates the next pending task to 'in_progress'. When all tasks are completed, job status automatically changes from 'new_deal_setup' to 'presite'."
 
 frontend:
-  - task: "Add delete button in ProjectManagement.jsx with confirmation"
+  - task: "NewDealSetUp page with job creation form"
     implemented: true
     working: "NA"
-    file: "/app/frontend/src/pages/ProjectManagement.jsx"
+    file: "/app/frontend/src/pages/NewDealSetUp.jsx"
     stuck_count: 0
     priority: "high"
     needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Added Trash2 icon import, handleDeleteProject function with window.confirm dialog. Added delete button in project cards (visible only for admin role). Button includes stopPropagation to prevent navigation when clicking delete. Shows appropriate error messages for permissions."
+        comment: "Created NewDealSetUp page with form for job creation. Form includes Job No., Client Name, Site Address, Rep, Client Liaison, PPA Signed Date, and Contract Value. Displays summary of 24 automated tasks that will be created. On submission, creates job and navigates to Presite page."
 
-  - task: "Add delete button in ProjectDetails.jsx with confirmation"
+  - task: "PresitePage for displaying all jobs"
     implemented: true
     working: "NA"
-    file: "/app/frontend/src/pages/ProjectDetails.jsx"
+    file: "/app/frontend/src/pages/PresitePage.jsx"
     stuck_count: 0
     priority: "high"
     needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Added Trash2 icon import, handleDeleteProject function with window.confirm dialog. Added delete button in project header next to status badge (visible only for admin role). After successful deletion, navigates back to project-management page. Shows appropriate error messages for permissions."
+        comment: "Created PresitePage displaying all presite jobs in card grid layout. Shows job_no, client_name, site_address, contract_value, PPA date, task progress bar with percentage, rep and liaison info. Includes filter tabs for All/New Deal Setup/Presite status. Cards are clickable to view details."
+
+  - task: "PresiteJobDetails page with task management"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/PresiteJobDetails.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Created PresiteJobDetails page showing full job details and all tasks organized by category (Planning, Contract, Prestart Variations, Final Plans). Each task shows status icon (completed/in-progress/pending) and action buttons (Start/Complete). Updates trigger auto-progression of tasks."
+
+  - task: "Navigation updates in all pages"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/App.js, AdminDashboard.jsx, ProjectManagement.jsx, CRMPage.jsx, WorkflowAdmin.jsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Added 'New Deal Set Up' and 'Presite' navigation items to sidebars in all pages. Added routes in App.js for /new-deal-setup, /presite, and /presite/:jobId. Imported Briefcase and FileText icons from lucide-react."
 
 metadata:
   created_by: "main_agent"
-  version: "1.0"
+  version: "2.0"
   test_sequence: 0
   run_ui: false
 
 test_plan:
   current_focus:
-    - "Delete project endpoint with admin role check"
-    - "Add delete button in ProjectManagement.jsx with confirmation"
-    - "Add delete button in ProjectDetails.jsx with confirmation"
+    - "PreSiteJob and PreSiteTask models"
+    - "Automated task generation function"
+    - "PreSite job CRUD API endpoints"
+    - "Task auto-progression logic"
+    - "NewDealSetUp page with job creation form"
+    - "PresitePage for displaying all jobs"
+    - "PresiteJobDetails page with task management"
   stuck_tasks: []
   test_all: true
   test_priority: "high_first"
 
 agent_communication:
   - agent: "main"
-    message: "Implemented delete project functionality. Backend endpoint enhanced to cascade delete all associated data (milestones, documents, inspections, selections, variations, tasks, lead_documents, lead_photos, lead_notes, notifications). Frontend buttons added to both ProjectManagement and ProjectDetails pages with confirmation dialogs. Ready for backend testing first, then frontend testing."
-  - agent: "testing"
-    message: "✅ BACKEND DELETE PROJECT FUNCTIONALITY FULLY TESTED AND WORKING. Comprehensive testing completed with 15/15 tests passed. All requirements met: admin-only access, proper error handling (401/403/404), complete cascading deletion of all associated data including lead documents/photos/notes through task relationships, proper success responses. Implementation is production-ready and secure. Frontend testing can proceed."
+    message: "Implemented complete 'New Deal Set Up' and 'Presite' workflow management system. Backend includes new PreSiteJob model with automated task generation (24 tasks across 4 phases), full CRUD endpoints, and auto-progression logic. Frontend includes NewDealSetUp form page, PresitePage for job listing with progress tracking, and PresiteJobDetails for task management. Navigation updated in all sidebar pages. Ready for backend testing first."
