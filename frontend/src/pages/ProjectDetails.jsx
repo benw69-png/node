@@ -65,7 +65,7 @@ export default function ProjectDetails({ user, onLogout }) {
     try {
       await api.delete(`/projects/${projectId}`);
       toast.success('Project deleted successfully');
-      navigate('/project-management');
+      navigate('/projects');
     } catch (error) {
       if (error.response?.status === 403) {
         toast.error('Only admins can delete projects');
