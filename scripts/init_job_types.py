@@ -7,7 +7,10 @@ async def init_job_types():
     """Initialize default job types"""
     mongo_url = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
     client = AsyncIOMotorClient(mongo_url)
-    db = client['construction_crm']
+    db_name = os.environ.get('DB_NAME', 'construction_crm')
+    db = client[db_name]
+    
+    print(f"Using database: {db_name}")
     
     default_job_types = [
         {"id": "single_storey", "name": "single_storey", "display_name": "Single Storey", "created_at": datetime.now(timezone.utc)},
