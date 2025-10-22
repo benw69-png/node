@@ -1175,7 +1175,7 @@ def create_presite_tasks():
 
 @api_router.post("/presite-jobs", response_model=PreSiteJob)
 async def create_presite_job(job_input: PreSiteJobCreate, current_user: dict = Depends(get_current_user)):
-    """Create a new presite job with automated task workflow"""
+    """Create a new presite job with automated task workflow and corresponding project"""
     # Check if job_no already exists
     existing = await db.presite_jobs.find_one({"job_no": job_input.job_no})
     if existing:
@@ -1184,6 +1184,26 @@ async def create_presite_job(job_input: PreSiteJobCreate, current_user: dict = D
     # Create job with automated tasks
     job_obj = PreSiteJob(**job_input.model_dump())
     job_obj.tasks = create_presite_tasks()
+    
+    # Create corresponding project
+    project_data = {
+        "id": str(uuid.uuid4()),
+        "name": f"{job_input.job_no} - {job_input.client_name}",
+        "client_id": current_user['id'],  # Use current user as placeholder
+        "client_name": job_input.client_name,
+        "address": job_input.site_address,
+        "status": "planning",  # Start with planning status
+        "start_date": job_input.ppa_signed_date,
+        "budget": job_input.contract_value if job_input.contract_value else 0.0,
+        "supervisor_id": None,
+        "supervisor_name": None,
+        "description": f"PreSite Job - Rep: {job_input.rep}",
+        "completion_percentage": 0,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.projects.insert_one(project_data)
+    job_obj.project_id = project_data["id"]
     
     doc = job_obj.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
