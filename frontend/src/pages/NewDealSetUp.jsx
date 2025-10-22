@@ -7,11 +7,13 @@ import { LayoutDashboard, FolderKanban, Users, TrendingUp, LogOut, Menu, X, Hard
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function NewDealSetUp({ user, onLogout }) {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [showOtherRep, setShowOtherRep] = useState(false);
   const [formData, setFormData] = useState({
     job_no: '',
     client_name: '',
@@ -22,12 +24,32 @@ export default function NewDealSetUp({ user, onLogout }) {
     client_liaison: ''
   });
 
+  const salesReps = [
+    'Neil Doran',
+    'Ben White',
+    'Matt Alban',
+    'Paul Colangelo',
+    'Yvonne Treasure',
+    'Other'
+  ];
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
+  };
+
+  const handleRepChange = (value) => {
+    if (value === 'Other') {
+      setShowOtherRep(true);
+      setFormData(prev => ({ ...prev, rep: '' }));
+    } else {
+      setShowOtherRep(false);
+      setFormData(prev => ({ ...prev, rep: value }));
+    }
+  };
   };
 
   const handleSubmit = async (e) => {
