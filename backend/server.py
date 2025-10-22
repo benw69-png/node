@@ -66,7 +66,7 @@ class Project(BaseModel):
     client_id: str
     client_name: str
     address: str
-    status: str  # planning, in_progress, on_hold, completed
+    status: str  # planning, presite, in_progress, on_hold, completed
     start_date: Optional[str] = None
     end_date: Optional[str] = None
     budget: float
