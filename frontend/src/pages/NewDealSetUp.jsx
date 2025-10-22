@@ -203,14 +203,29 @@ export default function NewDealSetUp({ user, onLogout }) {
 
                 <div className="space-y-2">
                   <Label htmlFor="rep">Sales Rep *</Label>
-                  <Input
-                    id="rep"
-                    name="rep"
-                    value={formData.rep}
-                    onChange={handleInputChange}
-                    required
-                    placeholder="e.g., Sarah Johnson"
-                  />
+                  <Select onValueChange={handleRepChange} required>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a sales rep" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {salesReps.map((rep) => (
+                        <SelectItem key={rep} value={rep}>
+                          {rep}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {showOtherRep && (
+                    <Input
+                      id="rep_other"
+                      name="rep"
+                      value={formData.rep}
+                      onChange={handleInputChange}
+                      required
+                      placeholder="Enter sales rep name"
+                      className="mt-2"
+                    />
+                  )}
                 </div>
 
                 <div className="space-y-2">
