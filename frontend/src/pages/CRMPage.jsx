@@ -168,6 +168,24 @@ export default function CRMPage({ user, onLogout }) {
     })
   );
 
+  const handleBinDelete = async (itemId, deleteType) => {
+    if (deleteType === 'lead') {
+      try {
+        await api.delete(`/leads/${itemId}`);
+        toast.success('Lead deleted successfully');
+        loadLeads();
+      } catch (error) {
+        toast.error('Failed to delete lead');
+      }
+    }
+  };
+
+  const handleLeadDragStart = (e, lead) => {
+    e.dataTransfer.setData('itemId', lead.id);
+    e.dataTransfer.setData('itemName', lead.name);
+    e.dataTransfer.setData('deleteType', 'lead');
+  };
+
   const groupedLeads = {
     new: leads.filter(l => l.status === 'new'),
     contacted: leads.filter(l => l.status === 'contacted'),
