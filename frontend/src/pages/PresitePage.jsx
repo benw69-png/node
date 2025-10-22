@@ -270,6 +270,9 @@ export default function PresitePage({ user, onLogout }) {
           </div>
         )}
       </div>
+
+      {/* Delete Bin */}
+      <DeleteBin onDelete={handleBinDelete} />
     </div>
   );
 }
