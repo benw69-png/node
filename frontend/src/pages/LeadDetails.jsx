@@ -401,18 +401,30 @@ export default function LeadDetails({ user, onLogout }) {
                   </div>
                   <div>
                     <Label>Sales Rep</Label>
-                    <select
-                      className="w-full px-3 py-2 border border-slate-300 rounded-md"
-                      value={editedLead.sales_rep || ''}
-                      onChange={(e) => setEditedLead({ ...editedLead, sales_rep: e.target.value })}
-                      data-testid="edit-lead-sales-rep"
+                    <Select 
+                      onValueChange={handleSalesRepChange}
+                      value={editedLead.sales_rep && !showOtherSalesRep ? editedLead.sales_rep : undefined}
                     >
-                      <option value="">Select Sales Rep</option>
-                      <option value="rep1">Sales Rep 1</option>
-                      <option value="rep2">Sales Rep 2</option>
-                      <option value="rep3">Sales Rep 3</option>
-                      <option value="rep4">Sales Rep 4</option>
-                    </select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Sales Rep" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {salesReps.map((rep) => (
+                          <SelectItem key={rep} value={rep}>
+                            {rep}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {showOtherSalesRep && (
+                      <Input
+                        value={editedLead.sales_rep || ''}
+                        onChange={(e) => setEditedLead({ ...editedLead, sales_rep: e.target.value })}
+                        placeholder="Enter sales rep name"
+                        className="mt-2"
+                        data-testid="edit-lead-sales-rep-other"
+                      />
+                    )}
                   </div>
                   <div>
                     <Label>Notes</Label>
