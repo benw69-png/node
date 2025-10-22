@@ -629,6 +629,9 @@ export default function CRMPage({ user, onLogout }) {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Delete Bin */}
+      <DeleteBin onDelete={handleBinDelete} />
     </div>
   );
 }
