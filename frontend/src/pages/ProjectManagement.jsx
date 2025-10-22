@@ -70,6 +70,28 @@ export default function ProjectManagement({ user, onLogout }) {
     }
   };
 
+  const handleBinDelete = async (itemId, deleteType) => {
+    if (deleteType === 'project') {
+      try {
+        await api.delete(`/projects/${itemId}`);
+        toast.success('Project deleted successfully');
+        loadProjects();
+      } catch (error) {
+        if (error.response?.status === 403) {
+          toast.error('Only admins can delete projects');
+        } else {
+          toast.error('Failed to delete project');
+        }
+      }
+    }
+  };
+
+  const handleDragStart = (e, project) => {
+    e.dataTransfer.setData('itemId', project.id);
+    e.dataTransfer.setData('itemName', project.name);
+    e.dataTransfer.setData('deleteType', 'project');
+  };
+
   const handleCreateProject = async (e) => {
     e.preventDefault();
     try {
