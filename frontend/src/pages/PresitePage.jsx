@@ -57,6 +57,33 @@ export default function PresitePage({ user, onLogout }) {
     ? jobs 
     : jobs.filter(job => job.status === filterStatus);
 
+  const handleBinDelete = async (itemId, deleteType) => {
+    if (deleteType === 'presite') {
+      try {
+        // Delete both the presite job and its associated project
+        const job = jobs.find(j => j.id === itemId);
+        
+        await api.delete(`/presite-jobs/${itemId}`);
+        
+        // Also delete the associated project if it exists
+        if (job && job.project_id) {
+          await api.delete(`/projects/${job.project_id}`);
+        }
+        
+        toast.success('Presite job deleted successfully');
+        loadJobs();
+      } catch (error) {
+        toast.error('Failed to delete presite job');
+      }
+    }
+  };
+
+  const handleDragStart = (e, job) => {
+    e.dataTransfer.setData('itemId', job.id);
+    e.dataTransfer.setData('itemName', `${job.job_no} - ${job.client_name}`);
+    e.dataTransfer.setData('deleteType', 'presite');
+  };
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Mobile Menu Button */}
