@@ -111,6 +111,7 @@ export default function CRMPage({ user, onLogout }) {
         job_type: '',
         sales_rep: ''
       });
+      setShowOtherSalesRep(false);
       loadLeads();
     } catch (error) {
       toast.error('Failed to create lead');
