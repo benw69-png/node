@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LayoutDashboard, FolderKanban, TrendingUp, LogOut, Plus, Menu, X, HardHat, Briefcase, FileText } from 'lucide-react';
 import { DndContext, closestCorners, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -18,6 +19,7 @@ export default function CRMPage({ user, onLogout }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [jobTypes, setJobTypes] = useState([]);
   const [showAddJobType, setShowAddJobType] = useState(false);
+  const [showOtherSalesRep, setShowOtherSalesRep] = useState(false);
   const [newJobType, setNewJobType] = useState({ name: '', display_name: '' });
   const [newLead, setNewLead] = useState({
     name: '',
@@ -31,6 +33,15 @@ export default function CRMPage({ user, onLogout }) {
     job_type: '',
     sales_rep: ''
   });
+
+  const salesReps = [
+    'Neil Doran',
+    'Ben White',
+    'Matt Alban',
+    'Paul Colangelo',
+    'Yvonne Treasure',
+    'Other'
+  ];
 
   useEffect(() => {
     loadLeads();
