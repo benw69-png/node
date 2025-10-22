@@ -204,8 +204,10 @@ export default function PresitePage({ user, onLogout }) {
               const progress = getTaskProgress(job.tasks);
               return (
                 <Card 
-                  key={job.id} 
-                  className="cursor-pointer hover:shadow-lg transition-shadow"
+                  key={job.id}
+                  draggable={true}
+                  onDragStart={(e) => handleDragStart(e, job)}
+                  className="cursor-move hover:shadow-lg transition-shadow"
                   onClick={() => navigate(`/presite/${job.id}`)}
                 >
                   <CardHeader>
