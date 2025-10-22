@@ -83,6 +83,11 @@ h1, h2, h3 {
   color: #1e40af;
 }
 
+.status-presite {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
 .status-in_progress {
   background: #fef3c7;
   color: #d97706;
