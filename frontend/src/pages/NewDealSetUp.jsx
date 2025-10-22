@@ -50,7 +50,6 @@ export default function NewDealSetUp({ user, onLogout }) {
       setFormData(prev => ({ ...prev, rep: value }));
     }
   };
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -75,6 +74,7 @@ export default function NewDealSetUp({ user, onLogout }) {
         contract_value: '',
         client_liaison: ''
       });
+      setShowOtherRep(false);
       
       // Navigate to Presite page
       setTimeout(() => navigate('/presite'), 1000);
