@@ -129,9 +129,20 @@ export default function LeadDetails({ user, onLogout }) {
       toast.success('Lead updated successfully');
       setLead(editedLead);
       setEditing(false);
+      setShowOtherSalesRep(false);
       loadLeadData();
     } catch (error) {
       toast.error('Failed to update lead');
+    }
+  };
+
+  const handleSalesRepChange = (value) => {
+    if (value === 'Other') {
+      setShowOtherSalesRep(true);
+      setEditedLead({ ...editedLead, sales_rep: '' });
+    } else {
+      setShowOtherSalesRep(false);
+      setEditedLead({ ...editedLead, sales_rep: value });
     }
   };
 
