@@ -11,6 +11,7 @@ import { LayoutDashboard, FolderKanban, TrendingUp, LogOut, Plus, Menu, X, HardH
 import { DndContext, closestCorners, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import DeleteBin from '@/components/DeleteBin';
 
 export default function CRMPage({ user, onLogout }) {
   const navigate = useNavigate();
