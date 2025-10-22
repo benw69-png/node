@@ -417,6 +417,9 @@ export default function ProjectManagement({ user, onLogout }) {
           )}
         </div>
       </div>
+
+      {/* Delete Bin */}
+      {user.role === 'admin' && <DeleteBin onDelete={handleBinDelete} />}
     </div>
   );
 }
