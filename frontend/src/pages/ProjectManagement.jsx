@@ -344,7 +344,9 @@ export default function ProjectManagement({ user, onLogout }) {
             projects.map((project) => (
               <div
                 key={project.id}
-                className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 card-hover"
+                draggable={user.role === 'admin'}
+                onDragStart={(e) => handleDragStart(e, project)}
+                className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 card-hover cursor-move"
                 data-testid={`project-card-${project.id}`}
               >
                 <div className="flex items-start justify-between mb-4">
