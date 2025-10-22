@@ -66,6 +66,16 @@ export default function CRMPage({ user, onLogout }) {
     }
   };
 
+  const handleSalesRepChange = (value) => {
+    if (value === 'Other') {
+      setShowOtherSalesRep(true);
+      setNewLead({ ...newLead, sales_rep: '' });
+    } else {
+      setShowOtherSalesRep(false);
+      setNewLead({ ...newLead, sales_rep: value });
+    }
+  };
+
   const handleAddJobType = async () => {
     if (!newJobType.name || !newJobType.display_name) {
       toast.error('Please fill in all fields');
