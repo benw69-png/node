@@ -303,6 +303,7 @@ class PreSiteJob(BaseModel):
     contract_value: Optional[float] = None
     client_liaison: Optional[str] = None
     status: str = "new_deal_setup"  # new_deal_setup, presite, completed
+    project_id: Optional[str] = None  # Link to corresponding project
     tasks: List[PreSiteTask] = []
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
