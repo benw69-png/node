@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { LayoutDashboard, FolderKanban, Users, TrendingUp, LogOut, Menu, X, HardHat, Briefcase, FileText, Plus, Building2, DollarSign, Calendar } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import DeleteBin from '@/components/DeleteBin';
 
 export default function PresitePage({ user, onLogout }) {
   const navigate = useNavigate();
