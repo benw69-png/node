@@ -223,6 +223,11 @@ export default function CRMPage({ user, onLogout }) {
         style={style}
         {...attributes}
         {...listeners}
+        draggable={true}
+        onDragStart={(e) => {
+          e.stopPropagation();
+          handleLeadDragStart(e, lead);
+        }}
         className="bg-white rounded-lg p-4 shadow-sm border border-slate-200 hover:shadow-md cursor-grab active:cursor-grabbing transition-all"
         data-testid={`lead-card-${lead.id}`}
       >
