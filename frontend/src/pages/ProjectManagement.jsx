@@ -286,6 +286,7 @@ export default function ProjectManagement({ user, onLogout }) {
                       onChange={(e) => setNewProject({ ...newProject, status: e.target.value })}
                     >
                       <option value="planning">Planning</option>
+                      <option value="presite">Presite</option>
                       <option value="in_progress">In Progress</option>
                       <option value="on_hold">On Hold</option>
                       <option value="completed">Completed</option>
