@@ -1294,6 +1294,28 @@ async def update_presite_task(
     for key, value in update_data.items():
         tasks[task_index][key] = value
     
+    # Calculate project status and completion percentage based on task progress
+    completed_tasks = sum(1 for t in tasks if t['status'] == 'completed')
+    total_tasks = len(tasks)
+    completion_percentage = int((completed_tasks / total_tasks) * 100) if total_tasks > 0 else 0
+    
+    # Determine project status based on task progress
+    project_status = "planning"  # Default
+    current_sequence = tasks[task_index]['sequence']
+    
+    if completed_tasks == total_tasks:
+        # All tasks completed - ready for construction
+        project_status = "in_progress"
+    elif current_sequence >= 16:
+        # In Final Plans phase (tasks 16-24)
+        project_status = "presite"
+    elif current_sequence >= 7:
+        # In Prestart Variations phase (tasks 7-15)
+        project_status = "planning"
+    else:
+        # In Planning or Contract phase (tasks 1-6)
+        project_status = "planning"
+    
     # If task is marked as completed, auto-activate next task
     if update_data.get('status') == 'completed':
         tasks[task_index]['completed_date'] = datetime.now(timezone.utc).isoformat()
@@ -1305,21 +1327,37 @@ async def update_presite_task(
         
         # Check if all tasks are completed to move job to presite status
         all_completed = all(t['status'] == 'completed' for t in tasks)
-        if all_completed:
-            await db.presite_jobs.update_one(
-                {"id": job_id},
-                {"$set": {"status": "presite", "tasks": tasks, "updated_at": datetime.now(timezone.utc).isoformat()}}
-            )
-        else:
-            await db.presite_jobs.update_one(
-                {"id": job_id},
-                {"$set": {"tasks": tasks, "updated_at": datetime.now(timezone.utc).isoformat()}}
+        job_status = "presite" if all_completed else "new_deal_setup"
+        
+        await db.presite_jobs.update_one(
+            {"id": job_id},
+            {"$set": {"status": job_status, "tasks": tasks, "updated_at": datetime.now(timezone.utc).isoformat()}}
+        )
+        
+        # Update corresponding project if exists
+        if job.get('project_id'):
+            await db.projects.update_one(
+                {"id": job['project_id']},
+                {"$set": {
+                    "status": project_status,
+                    "completion_percentage": completion_percentage
+                }}
             )
     else:
         await db.presite_jobs.update_one(
             {"id": job_id},
             {"$set": {"tasks": tasks, "updated_at": datetime.now(timezone.utc).isoformat()}}
         )
+        
+        # Update corresponding project if exists
+        if job.get('project_id'):
+            await db.projects.update_one(
+                {"id": job['project_id']},
+                {"$set": {
+                    "status": project_status,
+                    "completion_percentage": completion_percentage
+                }}
+            )
     
     return {"success": True, "message": "Task updated successfully", "tasks": tasks}
 
