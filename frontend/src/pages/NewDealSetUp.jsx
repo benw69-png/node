@@ -70,6 +70,8 @@ export default function NewDealSetUp({ user, onLogout }) {
       setFormData({
         job_no: '',
         client_name: '',
+        client_email: '',
+        client_phone: '',
         site_address: '',
         rep: '',
         ppa_signed_date: '',
