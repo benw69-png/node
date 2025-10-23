@@ -285,6 +285,13 @@ class ChecklistItem(BaseModel):
     text: str
     completed: bool = False
 
+class JobNote(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    text: str
+    author_name: str
+    author_id: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 class PreSiteTask(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -309,10 +316,13 @@ class PreSiteJob(BaseModel):
     rep: str
     ppa_signed_date: Optional[str] = None
     contract_value: Optional[float] = None
+    siteworks: Optional[float] = None
+    optional_extras: Optional[float] = None
     client_liaison: Optional[str] = None
     status: str = "new_deal_setup"  # new_deal_setup, presite, completed
     project_id: Optional[str] = None  # Link to corresponding project
     tasks: List[PreSiteTask] = []
+    notes: List[JobNote] = []
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
