@@ -270,7 +270,13 @@ export default function ProjectDetails({ user, onLogout }) {
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900">Single Storey Timeline</h2>
+                  <h2 className="text-xl font-bold text-slate-900">
+                    {project?.onsite_tasks?.length === 149 
+                      ? 'Double Storey Home Timeline' 
+                      : project?.onsite_tasks?.length === 91 
+                      ? 'Single Storey Home Timeline'
+                      : 'Onsite Timeline'}
+                  </h2>
                   <p className="text-sm text-slate-600 mt-1">
                     {project?.onsite_tasks?.length || 0} tasks • {project?.completion_percentage || 0}% complete
                   </p>
