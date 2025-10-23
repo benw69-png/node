@@ -521,21 +521,32 @@ export default function ProjectDetails({ user, onLogout }) {
                             </Button>
                           </div>
                         )}
-                        
-                        <div className="mt-3">
-                          <div className="flex items-center justify-between text-xs text-slate-600 mb-1">
-                            <span>Progress</span>
-                            <span>{milestone.completion_percentage}%</span>
-                          </div>
-                          <div className="progress-bar">
-                            <div className="progress-fill" style={{ width: `${milestone.completion_percentage}%` }}></div>
-                          </div>
-                        </div>
                       </div>
                     </div>
                   ))
                 )}
               </div>
+              
+              {/* Overall Progress */}
+              {project?.onsite_tasks && project.onsite_tasks.length > 0 && (
+                <div className="mt-6 pt-6 border-t border-slate-200">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-semibold text-slate-700">Overall Timeline Progress</span>
+                    <span className="text-lg font-bold text-blue-600">{project.completion_percentage}%</span>
+                  </div>
+                  <div className="progress-bar h-3">
+                    <div 
+                      className="progress-fill bg-gradient-to-r from-blue-500 to-blue-600" 
+                      style={{ width: `${project.completion_percentage}%` }}
+                    ></div>
+                  </div>
+                  <div className="flex items-center justify-between mt-2 text-xs text-slate-500">
+                    <span>
+                      {project.onsite_tasks.filter(t => t.status === 'completed').length} of {project.onsite_tasks.length} tasks completed
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
           </TabsContent>
 
