@@ -1746,7 +1746,30 @@ async def create_presite_job(job_input: PreSiteJobCreate, current_user: dict = D
     job_obj = PreSiteJob(**job_input.model_dump())
     job_obj.tasks = create_presite_tasks()
     
-    # Create corresponding project
+    # Load onsite tasks template based on job_type
+    job_type = job_input.job_type if hasattr(job_input, 'job_type') else 'single_storey'
+    template_id = 'single_storey_template'  # Default
+    
+    if job_type == 'double_storey':
+        template_id = 'double_storey_template'
+    elif job_type == 'single_storey':
+        template_id = 'single_storey_template'
+    # For 'other', we don't load any template
+    
+    onsite_tasks = []
+    
+    # Load template if not 'other'
+    if job_type != 'other':
+        template = await db.onsite_task_templates.find_one({'id': template_id})
+        
+        if template and template.get('tasks'):
+            onsite_tasks = template['tasks']
+            # Ensure all tasks have proper IDs
+            for task in onsite_tasks:
+                if 'id' not in task or not task['id']:
+                    task['id'] = str(uuid.uuid4())
+    
+    # Create corresponding project with onsite tasks pre-loaded
     project_data = {
         "id": str(uuid.uuid4()),
         "name": f"{job_input.job_no} - {job_input.client_name}",
@@ -1760,6 +1783,7 @@ async def create_presite_job(job_input: PreSiteJobCreate, current_user: dict = D
         "supervisor_name": None,
         "description": f"PreSite Job - Rep: {job_input.rep}",
         "completion_percentage": 0,
+        "onsite_tasks": onsite_tasks,  # Pre-load onsite tasks based on job type
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     
