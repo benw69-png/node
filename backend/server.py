@@ -1818,7 +1818,7 @@ async def update_presite_task(
     )
     
     response_message = "Task updated successfully"
-    if all_tasks_completed and update_data.get('status') == 'completed':
+    if all_tasks_completed and update_data.get('status') == 'onsite':
         response_message = "All presite tasks completed! Job has been moved to Onsite Projects."
     
     return {
