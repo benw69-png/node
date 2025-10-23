@@ -89,6 +89,71 @@ export default function PresiteJobDetails({ user, onLogout }) {
     }
   };
 
+  const handleChecklistToggle = async (taskId, checklistItemId) => {
+    const task = job.tasks.find(t => t.id === taskId);
+    if (!task) return;
+
+    const updatedChecklist = task.checklist.map(item =>
+      item.id === checklistItemId ? { ...item, completed: !item.completed } : item
+    );
+
+    try {
+      await api.put(`/presite-jobs/${jobId}/tasks/${taskId}`, {
+        checklist: updatedChecklist
+      });
+      loadJob();
+    } catch (error) {
+      toast.error('Failed to update checklist');
+    }
+  };
+
+  const handleTaskComplete = async (taskId) => {
+    const task = job.tasks.find(t => t.id === taskId);
+    if (!task) return;
+
+    // Check if all checklist items are completed
+    const allChecklistComplete = task.checklist.every(item => item.completed);
+    
+    if (!allChecklistComplete && task.checklist.length > 0) {
+      toast.error('Please complete all checklist items before marking task as complete');
+      return;
+    }
+
+    try {
+      await api.put(`/presite-jobs/${jobId}/tasks/${taskId}`, {
+        status: 'completed'
+      });
+      toast.success('Task completed! Next task has been started.');
+      loadJob();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to complete task');
+    }
+  };
+
+  const handleTaskStart = async (taskId) => {
+    try {
+      await api.put(`/presite-jobs/${jobId}/tasks/${taskId}`, {
+        status: 'in_progress'
+      });
+      toast.success('Task started');
+      loadJob();
+    } catch (error) {
+      toast.error('Failed to start task');
+    }
+  };
+
+  const getTaskStatusIcon = (status) => {
+    if (status === 'completed') return <CheckCircle2 className="w-5 h-5 text-green-600" />;
+    if (status === 'in_progress') return <Clock className="w-5 h-5 text-blue-600" />;
+    return <Circle className="w-5 h-5 text-slate-400" />;
+  };
+
+  const getTaskStatusBadge = (status) => {
+    if (status === 'completed') return <Badge className="bg-green-600">Completed</Badge>;
+    if (status === 'in_progress') return <Badge className="bg-blue-600">In Progress</Badge>;
+    return <Badge variant="outline">Pending</Badge>;
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
