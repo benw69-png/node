@@ -20,6 +20,7 @@ export default function PresiteJobDetails({ user, onLogout }) {
   const [editingJob, setEditingJob] = useState(false);
   const [editedJobData, setEditedJobData] = useState({});
   const [showOtherRep, setShowOtherRep] = useState(false);
+  const [newNote, setNewNote] = useState('');
 
   const salesReps = [
     'Neil Doran',
