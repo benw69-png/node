@@ -189,7 +189,6 @@ export default function PresitePage({ user, onLogout }) {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
             {filteredJobs.map((job) => {
-              const progress = getTaskProgress(job.tasks);
               return (
                 <Card 
                   key={job.id}
