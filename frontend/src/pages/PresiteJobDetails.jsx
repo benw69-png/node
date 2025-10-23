@@ -57,6 +57,8 @@ export default function PresiteJobDetails({ user, onLogout }) {
       rep: job.rep,
       ppa_signed_date: job.ppa_signed_date,
       contract_value: job.contract_value,
+      siteworks: job.siteworks,
+      optional_extras: job.optional_extras,
       client_liaison: job.client_liaison
     });
   };
