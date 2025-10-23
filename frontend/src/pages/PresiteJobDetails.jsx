@@ -209,12 +209,16 @@ export default function PresiteJobDetails({ user, onLogout }) {
             {!editingJob ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div>
-                  <Label className="text-slate-600">Job No.</Label>
-                  <p className="font-medium mt-1">{job.job_no}</p>
-                </div>
-                <div>
                   <Label className="text-slate-600">Client Name</Label>
                   <p className="font-medium mt-1">{job.client_name}</p>
+                </div>
+                <div>
+                  <Label className="text-slate-600">Client Email</Label>
+                  <p className="font-medium mt-1">{job.client_email || 'N/A'}</p>
+                </div>
+                <div>
+                  <Label className="text-slate-600">Client Phone</Label>
+                  <p className="font-medium mt-1">{job.client_phone || 'N/A'}</p>
                 </div>
                 <div>
                   <Label className="text-slate-600">Site Address</Label>
