@@ -58,7 +58,10 @@ export default function PresitePage({ user, onLogout }) {
 
   // Filter and search logic
   const filteredJobs = jobs.filter(job => {
-    const matchesStatus = filterStatus === 'all' || job.status === filterStatus;
+    // Default "all" filter excludes completed jobs (they've moved to onsite)
+    const matchesStatus = filterStatus === 'all' 
+      ? job.status !== 'completed'
+      : job.status === filterStatus;
     const matchesSearch = searchQuery === '' || 
       job.job_no.toLowerCase().includes(searchQuery.toLowerCase()) ||
       job.client_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
