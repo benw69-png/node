@@ -111,6 +111,37 @@ export default function PresitePage({ user, onLogout }) {
     navigate(`/presite/${job.id}`);
   };
 
+  const handleStatusChange = async (jobId, newStatus, e) => {
+    // Stop event propagation to prevent row click
+    e.stopPropagation();
+    
+    try {
+      // Update the presite job status
+      await api.put(`/presite-jobs/${jobId}`, { status: newStatus });
+      
+      // Also update the associated project status if exists
+      const job = jobs.find(j => j.id === jobId);
+      if (job && job.project_id) {
+        let projectStatus = 'planning';
+        if (newStatus === 'presite') {
+          projectStatus = 'presite';
+        } else if (newStatus === 'completed') {
+          projectStatus = 'in_progress'; // Completed presite = onsite in progress
+        } else if (newStatus === 'new_deal_setup') {
+          projectStatus = 'planning';
+        }
+        
+        await api.put(`/projects/${job.project_id}`, { status: projectStatus });
+      }
+      
+      toast.success('Status updated successfully');
+      loadJobs(); // Reload to reflect changes
+    } catch (error) {
+      toast.error('Failed to update status');
+      console.error(error);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Mobile Menu Button */}
