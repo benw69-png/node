@@ -140,10 +140,23 @@ export default function PresiteJobDetails({ user, onLogout }) {
     }
 
     try {
-      await api.put(`/presite-jobs/${jobId}/tasks/${taskId}`, {
+      const response = await api.put(`/presite-jobs/${jobId}/tasks/${taskId}`, {
         status: 'completed'
       });
-      toast.success('Task completed! Next task has been started.');
+      
+      // Check if all tasks are now completed
+      if (response.data.all_tasks_completed) {
+        toast.success('🎉 All presite tasks completed! Job has been moved to Onsite Projects.', {
+          duration: 6000
+        });
+        // Navigate to onsite projects after a delay
+        setTimeout(() => {
+          navigate('/projects');
+        }, 3000);
+      } else {
+        toast.success('Task completed! Next task has been started.');
+      }
+      
       loadJob();
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Failed to complete task');
