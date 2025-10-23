@@ -1807,6 +1807,39 @@ async def get_presite_status_jobs(current_user: dict = Depends(get_current_user)
             job['updated_at'] = datetime.fromisoformat(job['updated_at'])
     return jobs
 
+@api_router.post("/presite-jobs/{job_id}/notes")
+async def add_note_to_job(
+    job_id: str,
+    note_request: AddNoteRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    """Add a note to a presite job"""
+    job = await db.presite_jobs.find_one({"id": job_id}, {"_id": 0})
+    if not job:
+        raise HTTPException(status_code=404, detail="PreSite job not found")
+    
+    # Create new note
+    new_note = JobNote(
+        text=note_request.text,
+        author_name=current_user['name'],
+        author_id=current_user['id']
+    )
+    
+    # Convert note to dict and format datetime
+    note_dict = new_note.model_dump()
+    note_dict['created_at'] = note_dict['created_at'].isoformat()
+    
+    # Add note to job
+    notes = job.get('notes', [])
+    notes.append(note_dict)
+    
+    await db.presite_jobs.update_one(
+        {"id": job_id},
+        {"$set": {"notes": notes, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    return {"success": True, "message": "Note added successfully", "note": note_dict}
+
 app.include_router(api_router)
 
 app.add_middleware(
