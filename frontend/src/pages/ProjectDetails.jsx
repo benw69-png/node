@@ -381,79 +381,144 @@ export default function ProjectDetails({ user, onLogout }) {
                   </div>
                 ) : (
                   project.onsite_tasks.map((task, index) => (
-                    <div key={milestone.id} className="timeline-item" data-testid={`milestone-${milestone.id}`}>
-                      <div className="timeline-dot"></div>
-                      <div className={`bg-slate-50 rounded-lg p-4 ${milestone.status === 'completed' ? 'opacity-60' : ''}`}>
+                    <div key={task.id} className="timeline-item border-l-4 border-slate-200 pl-6 pb-6 relative">
+                      <div className="absolute left-0 top-0 w-4 h-4 bg-white border-4 border-slate-300 rounded-full -ml-2.5"></div>
+                      
+                      <div className={`bg-slate-50 rounded-lg p-4 ${task.status === 'completed' ? 'opacity-70 border-l-4 border-green-500' : task.status === 'in_progress' ? 'border-l-4 border-blue-500' : ''}`}>
                         <div className="flex items-start justify-between mb-2">
-                          <h3 className="font-semibold text-slate-900">{milestone.name}</h3>
-                          <span className={`status-badge status-${milestone.status}`}>
-                            {milestone.status.replace('_', ' ')}
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="text-xs font-semibold text-slate-500">#{task.task_number}</span>
+                              <span className="text-xs px-2 py-0.5 bg-slate-200 text-slate-700 rounded">
+                                {task.department}
+                              </span>
+                            </div>
+                            <h3 className="font-semibold text-slate-900">{task.name}</h3>
+                          </div>
+                          <span className={`status-badge status-${task.status} ml-4`}>
+                            {task.status.replace('_', ' ')}
                           </span>
                         </div>
                         
                         <div className="grid grid-cols-2 gap-3 text-sm mb-3">
-                          <div>
-                            <span className="text-slate-600">Due:</span>
-                            <span className="ml-2 font-medium">{milestone.due_date || 'Not set'}</span>
-                          </div>
-                          {milestone.ordered_booked_for && (
+                          {task.date_ordered && (
                             <div>
-                              <span className="text-slate-600">Ordered/Booked:</span>
-                              <span className="ml-2 font-medium text-blue-600">{milestone.ordered_booked_for}</span>
+                              <span className="text-slate-600">Ordered:</span>
+                              <span className="ml-2 font-medium text-blue-600">
+                                {new Date(task.date_ordered).toLocaleDateString()}
+                              </span>
                             </div>
                           )}
-                          {milestone.completed_date && (
+                          {task.date_started && (
+                            <div>
+                              <span className="text-slate-600">Started:</span>
+                              <span className="ml-2 font-medium">
+                                {new Date(task.date_started).toLocaleDateString()}
+                              </span>
+                            </div>
+                          )}
+                          {task.date_completed && (
                             <div>
                               <span className="text-slate-600">Completed:</span>
-                              <span className="ml-2 font-medium text-green-600">{milestone.completed_date}</span>
+                              <span className="ml-2 font-medium text-green-600">
+                                {new Date(task.date_completed).toLocaleDateString()}
+                              </span>
+                            </div>
+                          )}
+                          {task.assignee && (
+                            <div>
+                              <span className="text-slate-600">Assigned to:</span>
+                              <span className="ml-2 font-medium">{task.assignee}</span>
                             </div>
                           )}
                         </div>
                         
-                        {milestone.notes && (
-                          <p className="text-sm text-slate-600 mb-3">{milestone.notes}</p>
+                        {task.notes && (
+                          <p className="text-sm text-slate-600 mb-3 italic">"{task.notes}"</p>
                         )}
                         
-                        {milestone.status !== 'completed' && (isAdmin || isSupervisor) && (
+                        {task.status !== 'completed' && (isAdmin || isSupervisor) && (
                           <div className="space-y-3 mt-3 pt-3 border-t border-slate-200">
-                            {/* Ordered/Booked For Section */}
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <Label className="text-xs text-slate-700 mb-1">Date Ordered</Label>
+                                <Input
+                                  type="date"
+                                  value={task.date_ordered || ''}
+                                  onChange={async (e) => {
+                                    try {
+                                      await api.put(`/projects/${projectId}/onsite-tasks/${task.id}`, {
+                                        date_ordered: e.target.value
+                                      });
+                                      loadProjectData();
+                                      toast.success('Date ordered updated');
+                                    } catch (error) {
+                                      toast.error('Failed to update');
+                                    }
+                                  }}
+                                  className="text-sm h-9"
+                                />
+                              </div>
+                              
+                              <div>
+                                <Label className="text-xs text-slate-700 mb-1">Assignee</Label>
+                                <Input
+                                  type="text"
+                                  placeholder="Assign to..."
+                                  value={task.assignee || ''}
+                                  onChange={async (e) => {
+                                    try {
+                                      await api.put(`/projects/${projectId}/onsite-tasks/${task.id}`, {
+                                        assignee: e.target.value
+                                      });
+                                      loadProjectData();
+                                      toast.success('Assignee updated');
+                                    } catch (error) {
+                                      toast.error('Failed to update');
+                                    }
+                                  }}
+                                  className="text-sm h-9"
+                                />
+                              </div>
+                            </div>
+                            
                             <div>
-                              <Label className="text-sm text-slate-700 mb-1">Ordered/Booked For</Label>
+                              <Label className="text-xs text-slate-700 mb-1">Notes</Label>
                               <Input
-                                type="date"
-                                value={milestone.ordered_booked_for || ''}
+                                type="text"
+                                placeholder="Add notes..."
+                                value={task.notes || ''}
                                 onChange={async (e) => {
                                   try {
-                                    await api.put(`/milestones/${milestone.id}`, { ordered_booked_for: e.target.value });
+                                    await api.put(`/projects/${projectId}/onsite-tasks/${task.id}`, {
+                                      notes: e.target.value
+                                    });
                                     loadProjectData();
-                                    toast.success('Order date updated');
+                                    toast.success('Notes updated');
                                   } catch (error) {
                                     toast.error('Failed to update');
                                   }
                                 }}
-                                className="text-sm"
-                                data-testid={`ordered-date-${milestone.id}`}
+                                className="text-sm h-9"
                               />
                             </div>
                             
-                            {/* Complete Task Section */}
-                            <div className="pt-2">
-                              <Button
-                                onClick={async () => {
-                                  try {
-                                    await api.post(`/milestones/${milestone.id}/complete`);
-                                    toast.success('Task completed! Progress updated.');
-                                    loadProjectData();
-                                  } catch (error) {
-                                    toast.error('Failed to complete task');
-                                  }
-                                }}
-                                className="w-full bg-green-600 hover:bg-green-700"
-                                data-testid={`complete-milestone-${milestone.id}`}
-                              >
-                                ✓ Mark Task as Complete
-                              </Button>
-                            </div>
+                            <Button
+                              onClick={async () => {
+                                try {
+                                  await api.put(`/projects/${projectId}/onsite-tasks/${task.id}`, {
+                                    status: 'completed'
+                                  });
+                                  toast.success('Task completed! Next task started automatically.');
+                                  loadProjectData();
+                                } catch (error) {
+                                  toast.error('Failed to complete task');
+                                }
+                              }}
+                              className="w-full bg-green-600 hover:bg-green-700 h-9"
+                            >
+                              ✓ Mark as Complete
+                            </Button>
                           </div>
                         )}
                         
