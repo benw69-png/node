@@ -45,14 +45,6 @@ export default function PresitePage({ user, onLogout }) {
     );
   };
 
-  const getTaskProgress = (tasks) => {
-    if (!tasks || tasks.length === 0) return { completed: 0, total: 0, percentage: 0 };
-    const completed = tasks.filter(t => t.status === 'completed').length;
-    const total = tasks.length;
-    const percentage = Math.round((completed / total) * 100);
-    return { completed, total, percentage };
-  };
-
   const filteredJobs = filterStatus === 'all' 
     ? jobs 
     : jobs.filter(job => job.status === filterStatus);
