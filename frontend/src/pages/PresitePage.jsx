@@ -154,10 +154,6 @@ export default function PresitePage({ user, onLogout }) {
             <h1 className="text-4xl font-bold text-slate-900 mb-2">Presite Jobs</h1>
             <p className="text-slate-600">Manage and track presite workflow jobs</p>
           </div>
-          <Button onClick={() => navigate('/new-deal-setup')} className="gap-2">
-            <Plus className="w-4 h-4" />
-            New Deal Setup
-          </Button>
         </div>
 
         {/* Filter Tabs */}
