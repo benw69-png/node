@@ -1926,16 +1926,28 @@ async def update_presite_task(
         
         # Update the associated project status to "in_progress" (onsite)
         if job.get('project_id'):
-            # Load onsite tasks template
-            template = await db.onsite_task_templates.find_one({'id': 'single_storey_template'})
+            # Determine which template to load based on job_type
+            job_type = job.get('job_type', 'single_storey')
+            template_id = 'single_storey_template'  # Default
+            
+            if job_type == 'double_storey':
+                template_id = 'double_storey_template'
+            elif job_type == 'single_storey':
+                template_id = 'single_storey_template'
+            # For 'other', we don't load any template (manual task management)
+            
             onsite_tasks = []
             
-            if template and template.get('tasks'):
-                onsite_tasks = template['tasks']
-                # Ensure all tasks have proper IDs
-                for task in onsite_tasks:
-                    if 'id' not in task or not task['id']:
-                        task['id'] = str(uuid.uuid4())
+            # Only load template if not 'other'
+            if job_type != 'other':
+                template = await db.onsite_task_templates.find_one({'id': template_id})
+                
+                if template and template.get('tasks'):
+                    onsite_tasks = template['tasks']
+                    # Ensure all tasks have proper IDs
+                    for task in onsite_tasks:
+                        if 'id' not in task or not task['id']:
+                            task['id'] = str(uuid.uuid4())
             
             await db.projects.update_one(
                 {"id": job['project_id']},
