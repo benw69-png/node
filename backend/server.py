@@ -1709,11 +1709,69 @@ async def delete_presite_job(job_id: str, current_user: dict = Depends(get_curre
 async def update_presite_task(
     job_id: str, 
     task_id: str, 
-    task_update: PreSiteTaskUpdate, 
+    task_update: dict,
     current_user: dict = Depends(get_current_user)
 ):
-    """This endpoint is deprecated - tasks have been removed from presite workflow"""
-    raise HTTPException(status_code=410, detail="Task management has been removed from presite jobs")
+    """Update a specific task including checklist items"""
+    job = await db.presite_jobs.find_one({"id": job_id}, {"_id": 0})
+    if not job:
+        raise HTTPException(status_code=404, detail="PreSite job not found")
+    
+    # Find the task
+    tasks = job.get('tasks', [])
+    task_index = None
+    
+    for idx, task in enumerate(tasks):
+        if task['id'] == task_id:
+            task_index = idx
+            break
+    
+    if task_index is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+    
+    current_task = tasks[task_index]
+    
+    # Update checklist if provided
+    if 'checklist' in task_update:
+        tasks[task_index]['checklist'] = task_update['checklist']
+        
+    # Check if all checklist items are completed
+    all_checklist_complete = all(
+        item.get('completed', False) 
+        for item in tasks[task_index].get('checklist', [])
+    ) if tasks[task_index].get('checklist') else True
+    
+    # Update status
+    if 'status' in task_update:
+        new_status = task_update['status']
+        old_status = current_task.get('status')
+        
+        # Start task - set date_started
+        if new_status == 'in_progress' and old_status == 'pending':
+            tasks[task_index]['status'] = 'in_progress'
+            tasks[task_index]['date_started'] = datetime.now(timezone.utc).isoformat()
+        
+        # Complete task - only if all checklist items are done
+        elif new_status == 'completed':
+            if not all_checklist_complete:
+                raise HTTPException(status_code=400, detail="All checklist items must be completed before marking task as complete")
+            
+            tasks[task_index]['status'] = 'completed'
+            tasks[task_index]['date_completed'] = datetime.now(timezone.utc).isoformat()
+            
+            # Auto-start next task
+            if task_index + 1 < len(tasks):
+                if tasks[task_index + 1]['status'] == 'pending':
+                    tasks[task_index + 1]['status'] = 'in_progress'
+                    tasks[task_index + 1]['date_started'] = datetime.now(timezone.utc).isoformat()
+    
+    # Update the database
+    await db.presite_jobs.update_one(
+        {"id": job_id},
+        {"$set": {"tasks": tasks, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    return {"success": True, "message": "Task updated successfully", "task": tasks[task_index]}
 
 @api_router.get("/presite-jobs/status/presite", response_model=List[PreSiteJob])
 async def get_presite_status_jobs(current_user: dict = Depends(get_current_user)):
