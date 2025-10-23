@@ -3,12 +3,13 @@ import { api } from '@/App';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { LayoutDashboard, FolderKanban, TrendingUp, LogOut, Menu, X, HardHat, Briefcase, FileText, ArrowLeft, CheckCircle2, Circle, Clock, Calendar as CalendarIcon } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, TrendingUp, LogOut, Menu, X, HardHat, Briefcase, FileText, ArrowLeft, CheckCircle2, Circle, Clock, Calendar as CalendarIcon, Edit, Save } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function PresiteJobDetails({ user, onLogout }) {
   const navigate = useNavigate();
@@ -18,6 +19,18 @@ export default function PresiteJobDetails({ user, onLogout }) {
   const [loading, setLoading] = useState(true);
   const [editingTaskId, setEditingTaskId] = useState(null);
   const [taskDates, setTaskDates] = useState({});
+  const [editingJob, setEditingJob] = useState(false);
+  const [editedJobData, setEditedJobData] = useState({});
+  const [showOtherRep, setShowOtherRep] = useState(false);
+
+  const salesReps = [
+    'Neil Doran',
+    'Ben White',
+    'Matt Alban',
+    'Paul Colangelo',
+    'Yvonne Treasure',
+    'Other'
+  ];
 
   useEffect(() => {
     loadJob();
