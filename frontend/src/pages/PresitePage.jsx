@@ -127,8 +127,10 @@ export default function PresitePage({ user, onLogout }) {
           let projectStatus = 'planning';
           if (newStatus === 'presite') {
             projectStatus = 'presite';
+          } else if (newStatus === 'onsite') {
+            projectStatus = 'in_progress'; // Onsite = project in progress
           } else if (newStatus === 'completed') {
-            projectStatus = 'in_progress'; // Completed presite = onsite in progress
+            projectStatus = 'completed'; // Completed presite job
           } else if (newStatus === 'new_deal_setup') {
             projectStatus = 'planning';
           }
