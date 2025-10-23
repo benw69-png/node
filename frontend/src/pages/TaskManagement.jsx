@@ -165,7 +165,7 @@ export default function TaskManagement({ user, onLogout }) {
           {user.role === 'admin' && (
             <>
               <a href="/projects" className="sidebar-item" data-testid="nav-projects">
-                Projects
+                Onsite Projects
               </a>
               <a href="/crm" className="sidebar-item" data-testid="nav-crm">
                 CRM & Leads
