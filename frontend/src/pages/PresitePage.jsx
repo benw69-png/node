@@ -122,16 +122,29 @@ export default function PresitePage({ user, onLogout }) {
       // Also update the associated project status if exists
       const job = jobs.find(j => j.id === jobId);
       if (job && job.project_id) {
-        let projectStatus = 'planning';
-        if (newStatus === 'presite') {
-          projectStatus = 'presite';
-        } else if (newStatus === 'completed') {
-          projectStatus = 'in_progress'; // Completed presite = onsite in progress
-        } else if (newStatus === 'new_deal_setup') {
-          projectStatus = 'planning';
+        try {
+          let projectStatus = 'planning';
+          if (newStatus === 'presite') {
+            projectStatus = 'presite';
+          } else if (newStatus === 'completed') {
+            projectStatus = 'in_progress'; // Completed presite = onsite in progress
+          } else if (newStatus === 'new_deal_setup') {
+            projectStatus = 'planning';
+          }
+          
+          // Fetch current project data first
+          const projectRes = await api.get(`/projects/${job.project_id}`);
+          const currentProject = projectRes.data;
+          
+          // Update with full project data
+          await api.put(`/projects/${job.project_id}`, {
+            ...currentProject,
+            status: projectStatus
+          });
+        } catch (projectError) {
+          console.warn('Project update failed:', projectError);
+          // Don't fail the whole operation if project update fails
         }
-        
-        await api.put(`/projects/${job.project_id}`, { status: projectStatus });
       }
       
       toast.success('Status updated successfully');
