@@ -280,54 +280,6 @@ export default function NewDealSetUp({ user, onLogout }) {
             </form>
           </CardContent>
         </Card>
-
-        <Card className="max-w-3xl mt-6">
-          <CardHeader>
-            <CardTitle>Automated Workflow Tasks</CardTitle>
-            <CardDescription>
-              The following tasks will be automatically created for this job:
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div>
-                <h3 className="font-semibold text-slate-900 mb-2">Planning Phase (3 tasks)</h3>
-                <ul className="list-disc list-inside text-sm text-slate-600 space-y-1">
-                  <li>DA/Planning Submitted</li>
-                  <li>DA/Planning Approved</li>
-                  <li>WD Complete</li>
-                </ul>
-              </div>
-              
-              <div>
-                <h3 className="font-semibold text-slate-900 mb-2">Contract Phase (3 tasks)</h3>
-                <ul className="list-disc list-inside text-sm text-slate-600 space-y-1">
-                  <li>Contract Presented</li>
-                  <li>Contract Signed</li>
-                  <li>Prestart Ready</li>
-                </ul>
-              </div>
-              
-              <div>
-                <h3 className="font-semibold text-slate-900 mb-2">Prestart Variations (9 tasks)</h3>
-                <ul className="list-disc list-inside text-sm text-slate-600 space-y-1">
-                  <li>To Estimator → To Client → Signed → Checked into Drafting</li>
-                  <li>Completed by Drafting → Checked by Client Liaison → Checked by Senior</li>
-                  <li>Sent to Client → Variations Signed</li>
-                </ul>
-              </div>
-              
-              <div>
-                <h3 className="font-semibold text-slate-900 mb-2">Final Plans (9 tasks)</h3>
-                <ul className="list-disc list-inside text-sm text-slate-600 space-y-1">
-                  <li>Checked into Drafting → Completed by Drafting → Checked by Client Liaison</li>
-                  <li>Checked by Senior → Sent to Client → Signed</li>
-                  <li>WD Issue to Preline → Plans Issue to Preline → Ready for Handover</li>
-                </ul>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );
