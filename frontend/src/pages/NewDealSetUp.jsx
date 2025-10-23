@@ -190,6 +190,24 @@ export default function NewDealSetUp({ user, onLogout }) {
                 </div>
 
                 <div className="space-y-2">
+                  <Label htmlFor="job_type">Job Type *</Label>
+                  <Select 
+                    onValueChange={(value) => setFormData(prev => ({ ...prev, job_type: value }))} 
+                    required
+                    value={formData.job_type}
+                  >
+                    <SelectTrigger id="job_type">
+                      <SelectValue placeholder="Select job type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="single_storey">Single Storey</SelectItem>
+                      <SelectItem value="double_storey">Double Storey</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
                   <Label htmlFor="client_name">Client Name *</Label>
                   <Input
                     id="client_name"
