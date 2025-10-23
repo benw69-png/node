@@ -74,6 +74,7 @@ export default function NewDealSetUp({ user, onLogout }) {
       // Reset form
       setFormData({
         job_no: '',
+        job_type: '',
         client_name: '',
         client_email: '',
         client_phone: '',
