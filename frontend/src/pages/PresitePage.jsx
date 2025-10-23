@@ -169,33 +169,63 @@ export default function PresitePage({ user, onLogout }) {
 
       {/* Main Content */}
       <div className="main-content">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-6 flex items-center justify-between">
           <div>
             <h1 className="text-4xl font-bold text-slate-900 mb-2">Presite Jobs</h1>
             <p className="text-slate-600">Manage and track presite workflow jobs</p>
           </div>
+          <Button onClick={() => navigate('/new-deal-setup')} className="bg-blue-900 hover:bg-blue-800">
+            <Plus className="w-5 h-5 mr-2" />
+            New Job
+          </Button>
         </div>
 
-        {/* Filter Tabs */}
-        <div className="mb-6 flex gap-2">
-          <Button
-            variant={filterStatus === 'all' ? 'default' : 'outline'}
-            onClick={() => setFilterStatus('all')}
-          >
-            All Jobs ({jobs.length})
-          </Button>
-          <Button
-            variant={filterStatus === 'new_deal_setup' ? 'default' : 'outline'}
-            onClick={() => setFilterStatus('new_deal_setup')}
-          >
-            New Deal Setup ({jobs.filter(j => j.status === 'new_deal_setup').length})
-          </Button>
-          <Button
-            variant={filterStatus === 'presite' ? 'default' : 'outline'}
-            onClick={() => setFilterStatus('presite')}
-          >
-            Presite ({jobs.filter(j => j.status === 'presite').length})
-          </Button>
+        {/* Search and Filter Bar */}
+        <div className="mb-6 flex flex-col sm:flex-row gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
+            <Input
+              placeholder="Search by job no., client, address, or rep..."
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="pl-10"
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant={filterStatus === 'all' ? 'default' : 'outline'}
+              onClick={() => {
+                setFilterStatus('all');
+                setCurrentPage(1);
+              }}
+              size="sm"
+            >
+              All ({jobs.length})
+            </Button>
+            <Button
+              variant={filterStatus === 'new_deal_setup' ? 'default' : 'outline'}
+              onClick={() => {
+                setFilterStatus('new_deal_setup');
+                setCurrentPage(1);
+              }}
+              size="sm"
+            >
+              New Deal ({jobs.filter(j => j.status === 'new_deal_setup').length})
+            </Button>
+            <Button
+              variant={filterStatus === 'presite' ? 'default' : 'outline'}
+              onClick={() => {
+                setFilterStatus('presite');
+                setCurrentPage(1);
+              }}
+              size="sm"
+            >
+              Presite ({jobs.filter(j => j.status === 'presite').length})
+            </Button>
+          </div>
         </div>
 
         {loading ? (
@@ -203,67 +233,237 @@ export default function PresitePage({ user, onLogout }) {
             <div className="text-slate-600">Loading jobs...</div>
           </div>
         ) : filteredJobs.length === 0 ? (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <Building2 className="w-12 h-12 text-slate-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-slate-900 mb-2">No jobs found</h3>
-              <p className="text-slate-600 mb-4">Get started by creating a new deal setup</p>
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
+            <Building2 className="w-12 h-12 text-slate-400 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">No jobs found</h3>
+            <p className="text-slate-600 mb-4">
+              {searchQuery ? 'Try adjusting your search criteria' : 'Get started by creating a new deal setup'}
+            </p>
+            {!searchQuery && (
               <Button onClick={() => navigate('/new-deal-setup')}>
                 <Plus className="w-4 h-4 mr-2" />
                 Create New Job
               </Button>
-            </CardContent>
-          </Card>
+            )}
+          </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-            {filteredJobs.map((job) => {
-              return (
-                <Card 
-                  key={job.id}
-                  draggable={true}
-                  onDragStart={(e) => handleDragStart(e, job)}
-                  className="cursor-move hover:shadow-lg transition-shadow"
-                  onClick={() => navigate(`/presite/${job.id}`)}
-                >
-                  <CardHeader>
-                    <div className="flex items-start justify-between mb-2">
+          <div className="flex gap-6">
+            {/* Table View */}
+            <div className="flex-1 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-200">
+                      <th className="text-left py-3 px-4 text-sm font-semibold text-slate-700">Job No.</th>
+                      <th className="text-left py-3 px-4 text-sm font-semibold text-slate-700">Client</th>
+                      <th className="text-left py-3 px-4 text-sm font-semibold text-slate-700">Site Address</th>
+                      <th className="text-left py-3 px-4 text-sm font-semibold text-slate-700">Contract Value</th>
+                      <th className="text-left py-3 px-4 text-sm font-semibold text-slate-700">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paginatedJobs.map((job) => (
+                      <tr
+                        key={job.id}
+                        draggable={true}
+                        onDragStart={(e) => handleDragStart(e, job)}
+                        onClick={() => handleRowClick(job)}
+                        className={`border-b border-slate-100 cursor-pointer transition-colors ${
+                          selectedJob?.id === job.id
+                            ? 'bg-blue-50 hover:bg-blue-100'
+                            : 'hover:bg-slate-50'
+                        }`}
+                      >
+                        <td className="py-3 px-4">
+                          <span className="font-semibold text-slate-900">{job.job_no}</span>
+                        </td>
+                        <td className="py-3 px-4 text-slate-700">{job.client_name}</td>
+                        <td className="py-3 px-4 text-slate-600 text-sm">{job.site_address}</td>
+                        <td className="py-3 px-4">
+                          <span className="font-semibold text-blue-600">
+                            ${job.contract_value ? job.contract_value.toLocaleString() : '—'}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4">{getStatusBadge(job.status)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Pagination */}
+              <div className="px-4 py-3 border-t border-slate-200 flex items-center justify-between bg-slate-50">
+                <div className="text-sm text-slate-600">
+                  Showing {startIndex + 1}-{Math.min(endIndex, filteredJobs.length)} of {filteredJobs.length} jobs
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </Button>
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                      let pageNum;
+                      if (totalPages <= 5) {
+                        pageNum = i + 1;
+                      } else if (currentPage <= 3) {
+                        pageNum = i + 1;
+                      } else if (currentPage >= totalPages - 2) {
+                        pageNum = totalPages - 4 + i;
+                      } else {
+                        pageNum = currentPage - 2 + i;
+                      }
+                      return (
+                        <Button
+                          key={pageNum}
+                          variant={currentPage === pageNum ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => setCurrentPage(pageNum)}
+                          className="w-10"
+                        >
+                          {pageNum}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Preview Panel */}
+            <div className="w-96 bg-slate-50 rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col">
+              {selectedJob ? (
+                <>
+                  <div className="mb-4">
+                    <div className="text-sm text-slate-600 mb-2">Quick Preview</div>
+                    {getStatusBadge(selectedJob.status)}
+                  </div>
+
+                  <div className="mb-6">
+                    <h2 className="text-2xl font-bold text-slate-900 mb-1">{selectedJob.job_no}</h2>
+                    <p className="text-slate-600">{selectedJob.client_name}</p>
+                  </div>
+
+                  <div className="flex-1 space-y-4 overflow-y-auto">
+                    <div>
+                      <div className="text-xs font-semibold text-slate-500 uppercase mb-1">Site Address</div>
+                      <div className="text-sm text-slate-900">{selectedJob.site_address}</div>
+                    </div>
+
+                    <div>
+                      <div className="text-xs font-semibold text-slate-500 uppercase mb-1">Sales Rep</div>
+                      <div className="text-sm text-slate-900">{selectedJob.rep}</div>
+                    </div>
+
+                    {selectedJob.client_liaison && (
                       <div>
-                        <CardTitle className="text-lg">{job.job_no}</CardTitle>
-                        <CardDescription className="mt-1">{job.client_name}</CardDescription>
+                        <div className="text-xs font-semibold text-slate-500 uppercase mb-1">Client Liaison</div>
+                        <div className="text-sm text-slate-900">{selectedJob.client_liaison}</div>
                       </div>
-                      {getStatusBadge(job.status)}
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2 text-sm text-slate-600">
-                        <Building2 className="w-4 h-4" />
-                        <span className="truncate">{job.site_address}</span>
-                      </div>
-                      
-                      {job.contract_value && (
-                        <div className="flex items-center gap-2 text-sm text-slate-600">
-                          <DollarSign className="w-4 h-4" />
-                          <span>${job.contract_value.toLocaleString()}</span>
+                    )}
+
+                    {selectedJob.client_email && (
+                      <div>
+                        <div className="text-xs font-semibold text-slate-500 uppercase mb-1">Email</div>
+                        <div className="text-sm text-slate-900 flex items-center gap-2">
+                          <Mail className="w-4 h-4 text-slate-400" />
+                          {selectedJob.client_email}
                         </div>
-                      )}
-                      
-                      {job.ppa_signed_date && (
-                        <div className="flex items-center gap-2 text-sm text-slate-600">
-                          <Calendar className="w-4 h-4" />
-                          <span>PPA: {new Date(job.ppa_signed_date).toLocaleDateString()}</span>
+                      </div>
+                    )}
+
+                    {selectedJob.client_phone && (
+                      <div>
+                        <div className="text-xs font-semibold text-slate-500 uppercase mb-1">Phone</div>
+                        <div className="text-sm text-slate-900 flex items-center gap-2">
+                          <Phone className="w-4 h-4 text-slate-400" />
+                          {selectedJob.client_phone}
                         </div>
-                      )}
-                      
-                      <div className="pt-3 border-t flex items-center justify-between text-xs text-slate-500">
-                        <span>Rep: {job.rep}</span>
-                        {job.client_liaison && <span>Liaison: {job.client_liaison}</span>}
+                      </div>
+                    )}
+
+                    <div>
+                      <div className="text-xs font-semibold text-slate-500 uppercase mb-1">Contract Value</div>
+                      <div className="text-2xl font-bold text-blue-600">
+                        ${selectedJob.contract_value ? selectedJob.contract_value.toLocaleString() : '—'}
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+
+                    {(selectedJob.siteworks || selectedJob.optional_extras) && (
+                      <>
+                        {selectedJob.siteworks && (
+                          <div>
+                            <div className="text-xs font-semibold text-slate-500 uppercase mb-1">Siteworks</div>
+                            <div className="text-sm font-semibold text-slate-900">
+                              ${selectedJob.siteworks.toLocaleString()}
+                            </div>
+                          </div>
+                        )}
+                        {selectedJob.optional_extras && (
+                          <div>
+                            <div className="text-xs font-semibold text-slate-500 uppercase mb-1">Optional Extras</div>
+                            <div className="text-sm font-semibold text-slate-900">
+                              ${selectedJob.optional_extras.toLocaleString()}
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {selectedJob.ppa_signed_date && (
+                      <div>
+                        <div className="text-xs font-semibold text-slate-500 uppercase mb-1">PPA Signed</div>
+                        <div className="text-sm text-slate-900 flex items-center gap-2">
+                          <Calendar className="w-4 h-4 text-slate-400" />
+                          {new Date(selectedJob.ppa_signed_date).toLocaleDateString('en-AU', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-6 pt-6 border-t border-slate-200 space-y-2">
+                    <Button
+                      onClick={() => navigate(`/presite/${selectedJob.id}`)}
+                      className="w-full bg-blue-600 hover:bg-blue-700"
+                    >
+                      <Eye className="w-4 h-4 mr-2" />
+                      View Full Details
+                    </Button>
+                    <Button
+                      onClick={() => navigate(`/presite/${selectedJob.id}`)}
+                      variant="outline"
+                      className="w-full"
+                    >
+                      <Edit className="w-4 h-4 mr-2" />
+                      Quick Edit
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <div className="flex items-center justify-center h-full text-slate-400">
+                  <div className="text-center">
+                    <Building2 className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">Select a job to preview</p>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
