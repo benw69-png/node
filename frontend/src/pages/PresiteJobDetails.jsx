@@ -257,6 +257,22 @@ export default function PresiteJobDetails({ user, onLogout }) {
                     onChange={(e) => setEditedJobData({ ...editedJobData, client_name: e.target.value })}
                   />
                 </div>
+                <div>
+                  <Label>Client Email</Label>
+                  <Input
+                    type="email"
+                    value={editedJobData.client_email || ''}
+                    onChange={(e) => setEditedJobData({ ...editedJobData, client_email: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Client Phone</Label>
+                  <Input
+                    type="tel"
+                    value={editedJobData.client_phone || ''}
+                    onChange={(e) => setEditedJobData({ ...editedJobData, client_phone: e.target.value })}
+                  />
+                </div>
                 <div className="md:col-span-2">
                   <Label>Site Address</Label>
                   <Input
