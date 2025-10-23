@@ -16,6 +16,7 @@ export default function NewDealSetUp({ user, onLogout }) {
   const [showOtherRep, setShowOtherRep] = useState(false);
   const [formData, setFormData] = useState({
     job_no: '',
+    job_type: '',
     client_name: '',
     client_email: '',
     client_phone: '',
