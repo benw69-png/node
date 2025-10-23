@@ -82,6 +82,47 @@ export default function PresiteJobDetails({ user, onLogout }) {
     }
   };
 
+  const handleEditJob = () => {
+    setEditingJob(true);
+    setEditedJobData({
+      job_no: job.job_no,
+      client_name: job.client_name,
+      site_address: job.site_address,
+      rep: job.rep,
+      ppa_signed_date: job.ppa_signed_date,
+      contract_value: job.contract_value,
+      client_liaison: job.client_liaison
+    });
+  };
+
+  const handleSaveJob = async () => {
+    try {
+      await api.put(`/presite-jobs/${jobId}`, editedJobData);
+      toast.success('Job details updated successfully');
+      setEditingJob(false);
+      setShowOtherRep(false);
+      loadJob();
+    } catch (error) {
+      toast.error('Failed to update job');
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingJob(false);
+    setShowOtherRep(false);
+    setEditedJobData({});
+  };
+
+  const handleRepChange = (value) => {
+    if (value === 'Other') {
+      setShowOtherRep(true);
+      setEditedJobData(prev => ({ ...prev, rep: '' }));
+    } else {
+      setShowOtherRep(false);
+      setEditedJobData(prev => ({ ...prev, rep: value }));
+    }
+  };
+
   const getTaskIcon = (status) => {
     if (status === 'completed') {
       return <CheckCircle2 className="w-5 h-5 text-green-600" />;
