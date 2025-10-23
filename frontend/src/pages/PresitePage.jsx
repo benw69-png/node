@@ -337,7 +337,24 @@ export default function PresitePage({ user, onLogout }) {
                             ${job.contract_value ? job.contract_value.toLocaleString() : '—'}
                           </span>
                         </td>
-                        <td className="py-3 px-4">{getStatusBadge(job.status)}</td>
+                        <td className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
+                          <select
+                            value={job.status}
+                            onChange={(e) => handleStatusChange(job.id, e.target.value, e)}
+                            onClick={(e) => e.stopPropagation()}
+                            className={`px-3 py-1.5 rounded-md text-sm font-semibold border-0 cursor-pointer focus:ring-2 focus:ring-blue-500 ${
+                              job.status === 'new_deal_setup' 
+                                ? 'bg-blue-500 text-white' 
+                                : job.status === 'presite' 
+                                ? 'bg-green-500 text-white' 
+                                : 'bg-slate-500 text-white'
+                            }`}
+                          >
+                            <option value="new_deal_setup">New Deal Setup</option>
+                            <option value="presite">Presite</option>
+                            <option value="completed">Completed</option>
+                          </select>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
