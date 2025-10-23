@@ -303,6 +303,8 @@ class PreSiteJob(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     job_no: str
     client_name: str
+    client_email: Optional[str] = None
+    client_phone: Optional[str] = None
     site_address: str
     rep: str
     ppa_signed_date: Optional[str] = None
@@ -317,6 +319,8 @@ class PreSiteJob(BaseModel):
 class PreSiteJobCreate(BaseModel):
     job_no: str
     client_name: str
+    client_email: Optional[str] = None
+    client_phone: Optional[str] = None
     site_address: str
     rep: str
     ppa_signed_date: Optional[str] = None
