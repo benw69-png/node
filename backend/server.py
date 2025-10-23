@@ -324,6 +324,7 @@ class PreSiteJob(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     job_no: str
+    job_type: str = "single_storey"  # single_storey, double_storey, other
     client_name: str
     client_email: Optional[str] = None
     client_phone: Optional[str] = None
