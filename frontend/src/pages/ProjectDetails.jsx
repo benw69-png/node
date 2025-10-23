@@ -265,11 +265,16 @@ export default function ProjectDetails({ user, onLogout }) {
             <TabsTrigger value="variations" data-testid="tab-variations">Variations</TabsTrigger>
           </TabsList>
 
-          {/* Milestones Tab */}
+          {/* Onsite Tasks Tab */}
           <TabsContent value="milestones">
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-slate-900">Onsite Tasks</h2>
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">Single Storey Timeline</h2>
+                  <p className="text-sm text-slate-600 mt-1">
+                    {project?.onsite_tasks?.length || 0} tasks • {project?.completion_percentage || 0}% complete
+                  </p>
+                </div>
                 <div className="flex gap-2">
                   {milestones.length === 0 && (isAdmin || isSupervisor) && (
                     <Button 
