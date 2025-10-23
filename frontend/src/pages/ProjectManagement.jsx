@@ -379,6 +379,13 @@ export default function ProjectManagement({ user, onLogout }) {
                   className="space-y-2 mb-4 cursor-pointer"
                   onClick={() => navigate(`/projects/${project.id}`)}
                 >
+                  {project.description && project.description.includes('PreSite Job') && (
+                    <div className="mb-2">
+                      <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-purple-100 text-purple-700">
+                        📋 From Presite
+                      </span>
+                    </div>
+                  )}
                   <p className="text-sm text-slate-600">
                     <span className="font-medium">Client:</span> {project.client_name}
                   </p>
