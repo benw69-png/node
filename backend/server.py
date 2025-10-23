@@ -538,6 +538,87 @@ async def delete_project(project_id: str, current_user: dict = Depends(get_curre
     
     return {"success": True, "message": "Project and all associated data deleted successfully"}
 
+# Onsite Task routes
+@api_router.put("/projects/{project_id}/onsite-tasks/{task_id}")
+async def update_onsite_task(
+    project_id: str,
+    task_id: str,
+    task_update: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update a specific onsite task"""
+    project = await db.projects.find_one({"id": project_id}, {"_id": 0})
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    onsite_tasks = project.get('onsite_tasks', [])
+    task_index = None
+    
+    for idx, task in enumerate(onsite_tasks):
+        if task['id'] == task_id:
+            task_index = idx
+            break
+    
+    if task_index is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+    
+    current_task = onsite_tasks[task_index]
+    
+    # Update status
+    if 'status' in task_update:
+        new_status = task_update['status']
+        old_status = current_task.get('status')
+        
+        # Start task - set date_started
+        if new_status == 'in_progress' and old_status == 'pending':
+            onsite_tasks[task_index]['status'] = 'in_progress'
+            onsite_tasks[task_index]['date_started'] = datetime.now(timezone.utc).isoformat()
+        
+        # Complete task - set date_completed
+        elif new_status == 'completed':
+            onsite_tasks[task_index]['status'] = 'completed'
+            onsite_tasks[task_index]['date_completed'] = datetime.now(timezone.utc).isoformat()
+            
+            # Auto-start next task
+            if task_index + 1 < len(onsite_tasks):
+                if onsite_tasks[task_index + 1]['status'] == 'pending':
+                    onsite_tasks[task_index + 1]['status'] = 'in_progress'
+                    onsite_tasks[task_index + 1]['date_started'] = datetime.now(timezone.utc).isoformat()
+    
+    # Update date_ordered if provided
+    if 'date_ordered' in task_update:
+        onsite_tasks[task_index]['date_ordered'] = task_update['date_ordered']
+    
+    # Update assignee if provided
+    if 'assignee' in task_update:
+        onsite_tasks[task_index]['assignee'] = task_update['assignee']
+    
+    # Update notes if provided
+    if 'notes' in task_update:
+        onsite_tasks[task_index]['notes'] = task_update['notes']
+    
+    # Calculate completion percentage
+    completed_tasks = sum(1 for t in onsite_tasks if t.get('status') == 'completed')
+    total_tasks = len(onsite_tasks)
+    completion_percentage = int((completed_tasks / total_tasks) * 100) if total_tasks > 0 else 0
+    
+    # Update the database
+    await db.projects.update_one(
+        {"id": project_id},
+        {"$set": {
+            "onsite_tasks": onsite_tasks,
+            "completion_percentage": completion_percentage,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {
+        "success": True,
+        "message": "Task updated successfully",
+        "task": onsite_tasks[task_index],
+        "completion_percentage": completion_percentage
+    }
+
 # Milestone routes
 @api_router.post("/milestones", response_model=Milestone)
 async def create_milestone(milestone_input: MilestoneCreate, current_user: dict = Depends(get_current_user)):
