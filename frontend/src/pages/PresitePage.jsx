@@ -236,25 +236,7 @@ export default function PresitePage({ user, onLogout }) {
                         </div>
                       )}
                       
-                      <div className="pt-3 border-t">
-                        <div className="flex items-center justify-between text-sm mb-2">
-                          <span className="text-slate-600">Task Progress</span>
-                          <span className="font-semibold text-slate-900">
-                            {progress.completed}/{progress.total}
-                          </span>
-                        </div>
-                        <div className="w-full bg-slate-200 rounded-full h-2">
-                          <div
-                            className="bg-blue-600 h-2 rounded-full transition-all"
-                            style={{ width: `${progress.percentage}%` }}
-                          />
-                        </div>
-                        <div className="text-xs text-slate-500 mt-1 text-right">
-                          {progress.percentage}% Complete
-                        </div>
-                      </div>
-                      
-                      <div className="pt-2 flex items-center justify-between text-xs text-slate-500">
+                      <div className="pt-3 border-t flex items-center justify-between text-xs text-slate-500">
                         <span>Rep: {job.rep}</span>
                         {job.client_liaison && <span>Liaison: {job.client_liaison}</span>}
                       </div>
