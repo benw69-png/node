@@ -1,96 +1,133 @@
 <analysis>
-The previous AI engineer effectively transitioned the Click Homes style app from initial setup to a feature-rich platform. The work started with fixing an Onsite Task display, then successfully implemented a project deletion feature, including backend cascade updates and frontend UI with confirmation dialogs. After debugging routing issues, project deletion was fully verified. The engineer then tackled CRM improvements, first by integrating drag-and-drop functionality for the Kanban board using , involving significant refactoring of . Subsequently, new lead fields (Address, Job Type, Sales Rep) were added to both backend models and frontend forms (, ). A key challenge arose with dynamic Job Types, where a database mismatch was identified and resolved by correctly targeting the 'test_database' during initialization, leading to successful dynamic job type management.
+The AI engineer successfully extended the Click Homes application, focusing on a comprehensive Presite workflow. This involved creating new backend models and API endpoints for Presite jobs and tasks, and developing corresponding frontend pages and navigation. Key features implemented include automated task generation from CSV, dynamic sales rep dropdowns, a draggable delete bin (with some debugging for CRM conflicts), inline editing for presite job details, and a detailed notes section with timestamps and author tracking. A significant challenge involved synchronizing presite jobs with the main projects section, which required a backfill script after initial issues. The engineer meticulously addressed user requests, including adding client email/phone, siteworks, and optional extras fields, demonstrating robust full-stack development and debugging capabilities throughout the trajectory.
 </analysis>
 
 <product_requirements>
-The application, inspired by Click Homes, is a comprehensive construction management platform. Key functionalities include:
-1.  **Authentication & Role-Based Access:** Secure login for Admin, Normal, Customer, Supervisor, Subcontractor roles.
-2.  **Core Dashboards:** Admin dashboard, project management, project details, customer portal, field management, and CRM.
-3.  **Enhanced Client/Project Data:** Tracking job numbers, separate addresses, additional contact fields, and rich project details.
-4.  **Sales Leads Taskflow:** An automated 49-task system with auto-progression, specific assignees, mandatory checklists, in-app notifications, and auto-calculated due dates.
-5.  **Lead Details Management:** Detailed lead pages with tabs for Overview, Documents, Photos, Notes, and Tasks.
-6.  **Staff Management:** System for adding staff with defined roles and access control.
-7.  **Admin Workflow View:** Admins can oversee and complete all 49 sales workflow tasks.
-8.  **CRM Kanban Board:** Visual pipeline for lead tracking (New, Contacted, Qualified, Plan Design, PPA Sign Up, Contracts/Prestart/Slab Down, Lost) with draggable leads (recently implemented via dropdowns, and now drag-and-drop).
-9.  **Onsite Task Management:** Integration of a 151-task construction timeline into project details, with separate ordered/booked for (date picker) and completed fields, plus auto-progression.
-10. **Lead Data Customization:** Ability to add Address, Job Type (with custom additions), and Sales Rep fields to leads.
+The application, Click Homes-inspired, is a construction management platform. It features authentication, role-based access, and core dashboards (Admin, Project Management, CRM). Key functionalities include enhanced client/project data tracking, a 49-task sales leads workflow with automation and notifications, detailed lead management (Overview, Docs, Photos, Notes, Tasks), and staff management. The CRM boasts a Kanban board with draggable leads. Onsite tasks involve a 151-task timeline with date pickers and auto-progression. Lead data is customizable with Address, Job Type (custom additions), and Sales Reps.
+
+Recently, the development has focused on establishing a Presite workflow:
+1.  **New Deal Set Up Tab:** A new sidebar tab for creating new jobs that automate into the Presite section.
+2.  **Presite Workflow:** Automation of tasks with individual checkboxes, auto-filling completion dates, and tracking task movement between users for reporting.
+3.  **Client Information:** Addition of Client Email and Client Phone fields to new job setup.
+4.  **Sales Reps:** A dropdown list of specific sales reps (Neil Doran, Ben White, Matt Alban, Paul Colangelo, Yvonne Treasure, Other) in both New Deal Set Up and CRM lead creation/editing.
+5.  **Project Integration:** Presite jobs automatically create and update corresponding entries in the main Projects section, reflecting their status and progress.
+6.  **Draggable Delete:** A draggable delete bin icon accessible on all pages (Projects, Presite, CRM) for deleting items.
+7.  **Presite Job Editing:** Ability to edit job details (Job No., Client Name, Site Address, Sales Rep, Client Liaison, Contract Value, PPA Signed Date) directly from the Presite Job Details page.
+8.  **Financial Details & Notes:** Addition of Siteworks and Optional Extras fields, and a Notes section with timestamped and authored entries.
 </product_requirements>
 
 <key_technical_concepts>
--   **FastAPI:** Backend framework for REST APIs.
--   **React:** Frontend library for user interfaces.
--   **MongoDB:** NoSQL database for data persistence, with Pydantic for models.
--   **JWT:** For user authentication and authorization.
--   **Shadcn UI:** For consistent and reusable UI components.
--   **Kanban Board:** Visual workflow for CRM, enhanced with drag-and-drop.
--   **Task Automation:** Automated task assignment and progression.
--   **Role-Based Access Control (RBAC):** Manages user permissions.
--   **react-beautiful-dnd:** Library for drag-and-drop functionality in React.
+-   **FastAPI:** Backend for REST APIs.
+-   **React:** Frontend for UI, utilizing  components.
+-   **MongoDB:** NoSQL database with Pydantic models.
+-   **JWT:** For authentication.
+-   **react-beautiful-dnd / dnd-kit:** Libraries for drag-and-drop.
+-   **Automated Workflow:** Programmatic task generation and progression.
+-   **Role-Based Access Control (RBAC):** User permissions.
 </key_technical_concepts>
 
 <code_architecture>
-The application follows a full-stack architecture with a FastAPI backend and a React frontend.
+The application uses a FastAPI backend and a React frontend.
 
 
 
 -   **/app/backend/server.py**:
-    -   **Importance:** Core FastAPI application, defines models (User, Project, Task, Lead, Notification, JobType) and API endpoints. Handles authentication, CRUD, and business logic.
+    -   **Importance:** Core FastAPI application, defines models and API endpoints.
     -   **Changes Made:**
-        -   Modified  to ensure notifications and potentially other project-related data are deleted upon project deletion.
-        -    model updated to include , , and  fields.
-        -   New  model defined.
-        -   API endpoints (, ) added for managing job types.
+        -    model updated to include , , and .
+        -   New  model defined with API endpoints.
+        -   **New Models:** , , ,  added.
+        -   ** Model Updates:** Added , , , , , and .
+        -   **API Endpoints:**
+            -   CRUD for  (, , ).
+            -    for task updates, including checklist items and progression.
+            -    for adding timestamped, authored notes.
+        -   **Integration Logic:** Modified  to automatically create a linked  and  to sync project status/progress.
+        -    model's status enum updated to include presite and  field changed to allow planning status.
+        -   Initial hardcoded tasks removed and replaced with  logic.
+
 -   **/app/frontend/src/App.js**:
     -   **Importance:** Defines application routing.
-    -   **Changes Made:** Debugged and corrected navigation paths from  to .
+    -   **Changes Made:** Corrected navigation paths ( to ). Added new routes for , , and .
+
 -   **/app/frontend/src/pages/ProjectManagement.jsx**:
     -   **Importance:** Displays a list of projects.
-    -   **Changes Made:** Added a delete button (trash icon) with a confirmation dialog to each project card, allowing admin users to delete projects.
+    -   **Changes Made:** Added delete button. Sidebar updated to include New Deal Set Up and Presite links. Project cards made draggable.
+
 -   **/app/frontend/src/pages/ProjectDetails.jsx**:
-    -   **Importance:** Detailed view for a specific project, including Onsite Tasks.
-    -   **Changes Made:**
-        -   Added a Delete Project button with a confirmation dialog.
-        -   Corrected post-deletion navigation from  to .
-        -   Previously, separated ordered/booked for date picker and completed fields for onsite tasks.
+    -   **Importance:** Detailed view for a specific project.
+    -   **Changes Made:** Added Delete Project button. Corrected post-deletion navigation.
+
 -   **/app/frontend/src/pages/CRMPage.jsx**:
-    -   **Importance:** Kanban board for managing sales leads.
-    -   **Changes Made:**
-        -   Installed  and refactored the entire Kanban board section to enable drag-and-drop functionality for leads. This involved creating , , and  components.
-        -   Create New Lead dialog updated to include , , and  fields.
-        -   Dynamic fetching of  implemented, with a dropdown and an Add New Job Type dialog.
+    -   **Importance:** Kanban board for sales leads.
+    -   **Changes Made:** Implemented . Create New Lead dialog updated with , ,  fields. Sidebar updated with New Deal Set Up and Presite links. Sales Rep dropdown added to Create New Lead dialog. Draggable DeleteBin integrated (with initial dnd-kit conflict resolved by removing HTML5 drag attributes).
+
 -   **/app/frontend/src/pages/LeadDetails.jsx**:
-    -   **Importance:** Detailed view for individual leads, with tabs for various information.
+    -   **Importance:** Detailed view for individual leads.
+    -   **Changes Made:** Added , ,  fields in display/edit modes. Sales Rep dropdown added to edit mode.
+
+-   **/app/frontend/src/pages/NewDealSetUp.jsx** (Newly Created):
+    -   **Importance:** Form for creating new Presite Jobs.
+    -   **Changes Made:** Implemented a form with fields for , , , , , , , , , . Includes dynamic Sales Rep dropdown with Other option.
+
+-   **/app/frontend/src/pages/PresitePage.jsx** (Newly Created):
+    -   **Importance:** Lists all active Presite Jobs.
+    -   **Changes Made:** Displays job cards with basic information. New Deal Setup button removed. Job cards made draggable for delete.
+
+-   **/app/frontend/src/pages/PresiteJobDetails.jsx** (Newly Created):
+    -   **Importance:** Detailed view for a specific Presite Job.
     -   **Changes Made:**
-        -   Added , , and  fields to both display and edit modes within the Overview tab.
-        -   Implemented dynamic fetching of  for the dropdown.
-        -   Added an Add New Job Type dialog for custom job type creation.
-        -   Fixed a bug causing duplicate Address and Job Type fields in edit mode.
+        -   Displays detailed job information.
+        -   Implemented an Edit button for inline editing of job details (, , , , , , , , , , ).
+        -   Implemented task display with 44 tasks from CSV, including checklist items, departments, assignees, and status.
+        -   Added functionality to mark checklist items and tasks as complete, with auto-filled dates and auto-progression.
+        -   Integrated a Notes section to add and display timestamped, authored notes.
+
+-   **/app/frontend/src/pages/AdminDashboard.jsx** and **/app/frontend/src/pages/WorkflowAdmin.jsx**:
+    -   **Importance:** Admin-focused dashboards.
+    -   **Changes Made:** Sidebars updated to include New Deal Set Up and Presite links.
+
+-   **/app/frontend/src/components/DeleteBin.jsx** (Newly Created):
+    -   **Importance:** Reusable draggable delete target component.
+    -   **Changes Made:** Created to provide a visual and functional trash bin for dragging items to delete.
+
+-   **/app/frontend/src/App.css**:
+    -   **Importance:** Global styling.
+    -   **Changes Made:** Added styling for  badge.
+
 -   **/app/scripts/init_job_types.py**:
-    -   **Importance:** Utility script to initialize default job types in the database.
-    -   **Changes Made:** Created and modified to correctly interact with the  for populating default  entries.
+    -   **Importance:** Utility to initialize default job types.
+    -   **Changes Made:** Modified to correctly interact with .
+
+-   **/app/scripts/create_presite_staff.py** (Newly Created):
+    -   **Importance:** Utility to create staff user accounts for Presite task assignees.
+    -   **Changes Made:** Created to populate staff users based on CSV assignees.
+
+-   **/app/scripts/backfill_presite_projects.py** (Newly Created):
+    -   **Importance:** Utility to create missing  entries for existing s.
+    -   **Changes Made:** Created and executed to resolve data inconsistency after initial integration.
+
+-   **/app/scripts/remove_all_presite_jobs.py** (Newly Created):
+    -   **Importance:** Utility to clear all presite jobs and associated projects.
+    -   **Changes Made:** Created and executed for database cleanup during development/testing.
 </code_architecture>
 
 <pending_tasks>
--   **Presite Tab:** Implement a Presite tab in the sidebar to display leads that reach PPA Sign Up status.
--   **CRM/Leads Section Fixes:** General fixes or improvements to the CRM/Leads section beyond drag-and-drop. (User requested fix up the CRM/ Leads section which was then narrowed to drag-and-drop, but the general request remains).
--   **Sales Rep Names:** Populate the Sales Rep dropdown with actual names (currently it's a placeholder).
+-   **CRM/Leads Section Fixes:** General fixes or improvements to the CRM/Leads section beyond drag-and-drop.
 </pending_tasks>
 
 <current_work>
-Immediately prior to this summary, the AI engineer successfully implemented the ability for users to manually add custom job types to the application. This involved a multi-step process:
+Immediately prior to this summary, the AI engineer successfully implemented the addition of Siteworks and Optional Extras fields, and a comprehensive Notes section within the  page. This involved:
 
-1.  **Backend Model & Endpoints:** A new  model was added to  along with API endpoints () for fetching and adding new job types.
-2.  **Initialization Script:** A new script, , was created and executed to pre-populate the  with default job types (e.g., Single Storey, Double Storey).
-3.  **Frontend Integration ( and ):**
-    *   Both the  page (for editing existing leads) and the Create New Lead dialog in the  were updated to dynamically fetch job types from the backend.
-    *   Dropdown menus for Job Type were enhanced to display these dynamically fetched options, plus a new + Add New Job Type option.
-    *   A modal dialog for adding new job types was integrated into both pages, allowing users to input a new job type name.
-4.  **Debugging & Verification:** An initial issue where default job types were not appearing due to a database mismatch (script targeting construction_crm vs. backend using test_database) was identified and resolved by updating the  script.
+1.  **Backend Updates ():** The  model was extended to include  (float),  (float), and a  field (list of  objects, where each  has , , ). A new API endpoint  was added to allow users to add notes, which are automatically time-stamped and attributed to the current user.
+2.  **Frontend Updates ():** The New Deal Set Up form was modified to include input fields for Siteworks and Optional Extras.
+3.  **Frontend Updates ():**
+    *   The Job Details card was updated to display and allow editing of the new Siteworks and Optional Extras fields.
+    *   A dedicated Notes section was integrated below the tasks. This section features a  for inputting new notes, an Add Note button, and displays all existing notes. Each displayed note clearly shows the author, a precise timestamp, and the note content, presented in reverse chronological order with a distinct visual style.
 
-The feature is now fully functional, allowing users to view existing job types, add new custom ones, and have them immediately available in the dropdowns across the application. This builds upon the recent additions of Address and Sales Rep fields to leads, and the drag-and-drop functionality in the CRM Kanban board.
+The implementation was verified through screenshots, confirming that all new fields are present and functional in both the creation form and the job details view, and the notes section correctly adds and displays entries with the required metadata. This concludes a series of features including new deal setup, detailed task management from CSV, sales rep dropdowns, presite-project synchronization, and editing capabilities for presite jobs.
 </current_work>
 
 <optional_next_step>
-Implement the Presite tab on the left-hand side sidebar to show leads that have reached PPA Sign Up status.
+No explicit next step from the user's latest request. The current feature is complete.
 </optional_next_step>
-
