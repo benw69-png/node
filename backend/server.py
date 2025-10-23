@@ -1763,6 +1763,10 @@ async def create_presite_job(job_input: PreSiteJobCreate, current_user: dict = D
     if job_type != 'other':
         template = await db.onsite_task_templates.find_one({'id': template_id})
         
+        # If double_storey template doesn't exist, fall back to single_storey
+        if not template and job_type == 'double_storey':
+            template = await db.onsite_task_templates.find_one({'id': 'single_storey_template'})
+        
         if template and template.get('tasks'):
             onsite_tasks = template['tasks']
             # Ensure all tasks have proper IDs
