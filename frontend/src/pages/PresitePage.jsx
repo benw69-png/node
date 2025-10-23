@@ -107,6 +107,10 @@ export default function PresitePage({ user, onLogout }) {
     setSelectedJob(job);
   };
 
+  const handleRowDoubleClick = (job) => {
+    navigate(`/presite/${job.id}`);
+  };
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Mobile Menu Button */}
