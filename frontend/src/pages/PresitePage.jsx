@@ -255,7 +255,7 @@ export default function PresitePage({ user, onLogout }) {
               }}
               size="sm"
             >
-              Active ({jobs.filter(j => j.status !== 'completed').length})
+              Active ({jobs.filter(j => j.status !== 'completed' && j.status !== 'onsite').length})
             </Button>
             <Button
               variant={filterStatus === 'new_deal_setup' ? 'default' : 'outline'}
@@ -276,6 +276,16 @@ export default function PresitePage({ user, onLogout }) {
               size="sm"
             >
               Presite ({jobs.filter(j => j.status === 'presite').length})
+            </Button>
+            <Button
+              variant={filterStatus === 'onsite' ? 'default' : 'outline'}
+              onClick={() => {
+                setFilterStatus('onsite');
+                setCurrentPage(1);
+              }}
+              size="sm"
+            >
+              Onsite ({jobs.filter(j => j.status === 'onsite').length})
             </Button>
             <Button
               variant={filterStatus === 'completed' ? 'default' : 'outline'}
