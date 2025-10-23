@@ -370,10 +370,17 @@ export default function ProjectDetails({ user, onLogout }) {
                 </div>
               </div>
               <div className="timeline" data-testid="milestones-list">
-                {milestones.length === 0 ? (
-                  <p className="text-slate-500 text-center py-8">No onsite tasks yet</p>
+                {!project?.onsite_tasks || project.onsite_tasks.length === 0 ? (
+                  <div className="text-center py-12">
+                    <p className="text-slate-500 mb-4">No onsite tasks loaded yet</p>
+                    {project?.status === 'in_progress' && (
+                      <p className="text-sm text-slate-400">
+                        Tasks will be automatically loaded when job transitions to onsite phase
+                      </p>
+                    )}
+                  </div>
                 ) : (
-                  milestones.map((milestone) => (
+                  project.onsite_tasks.map((task, index) => (
                     <div key={milestone.id} className="timeline-item" data-testid={`milestone-${milestone.id}`}>
                       <div className="timeline-dot"></div>
                       <div className={`bg-slate-50 rounded-lg p-4 ${milestone.status === 'completed' ? 'opacity-60' : ''}`}>
