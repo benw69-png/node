@@ -23,6 +23,8 @@ export default function NewDealSetUp({ user, onLogout }) {
     rep: '',
     ppa_signed_date: '',
     contract_value: '',
+    siteworks: '',
+    optional_extras: '',
     client_liaison: ''
   });
 
