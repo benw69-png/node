@@ -1788,13 +1788,45 @@ async def update_presite_task(
                     tasks[task_index + 1]['status'] = 'in_progress'
                     tasks[task_index + 1]['date_started'] = datetime.now(timezone.utc).isoformat()
     
+    # Check if ALL presite tasks are now completed
+    all_tasks_completed = all(task.get('status') == 'completed' for task in tasks)
+    
+    update_data = {
+        "tasks": tasks, 
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    # If all tasks completed, transition to Onsite Projects
+    if all_tasks_completed and job.get('status') != 'completed':
+        update_data['status'] = 'completed'
+        
+        # Update the associated project status to "in_progress" (onsite)
+        if job.get('project_id'):
+            await db.projects.update_one(
+                {"id": job['project_id']},
+                {"$set": {
+                    "status": "in_progress",
+                    "completion_percentage": 0,  # Reset for onsite phase
+                    "updated_at": datetime.now(timezone.utc).isoformat()
+                }}
+            )
+    
     # Update the database
     await db.presite_jobs.update_one(
         {"id": job_id},
-        {"$set": {"tasks": tasks, "updated_at": datetime.now(timezone.utc).isoformat()}}
+        {"$set": update_data}
     )
     
-    return {"success": True, "message": "Task updated successfully", "task": tasks[task_index]}
+    response_message = "Task updated successfully"
+    if all_tasks_completed and update_data.get('status') == 'completed':
+        response_message = "All presite tasks completed! Job has been moved to Onsite Projects."
+    
+    return {
+        "success": True, 
+        "message": response_message, 
+        "task": tasks[task_index],
+        "all_tasks_completed": all_tasks_completed
+    }
 
 @api_router.get("/presite-jobs/status/presite", response_model=List[PreSiteJob])
 async def get_presite_status_jobs(current_user: dict = Depends(get_current_user)):
