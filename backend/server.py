@@ -335,6 +335,8 @@ class PreSiteJobCreate(BaseModel):
     rep: str
     ppa_signed_date: Optional[str] = None
     contract_value: Optional[float] = None
+    siteworks: Optional[float] = None
+    optional_extras: Optional[float] = None
     client_liaison: Optional[str] = None
 
 class PreSiteJobUpdate(BaseModel):
@@ -346,8 +348,13 @@ class PreSiteJobUpdate(BaseModel):
     rep: Optional[str] = None
     ppa_signed_date: Optional[str] = None
     contract_value: Optional[float] = None
+    siteworks: Optional[float] = None
+    optional_extras: Optional[float] = None
     client_liaison: Optional[str] = None
     status: Optional[str] = None
+
+class AddNoteRequest(BaseModel):
+    text: str
 
 class PreSiteTaskUpdate(BaseModel):
     status: Optional[str] = None
