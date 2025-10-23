@@ -330,6 +330,8 @@ class PreSiteJobCreate(BaseModel):
 class PreSiteJobUpdate(BaseModel):
     job_no: Optional[str] = None
     client_name: Optional[str] = None
+    client_email: Optional[str] = None
+    client_phone: Optional[str] = None
     site_address: Optional[str] = None
     rep: Optional[str] = None
     ppa_signed_date: Optional[str] = None
