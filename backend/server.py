@@ -280,18 +280,24 @@ class Notification(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 # PreSite Job Management Models
+class ChecklistItem(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    text: str
+    completed: bool = False
+
 class PreSiteTask(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
-    category: str  # planning, contract, prestart_variations, final_plans
+    category: str  # Pre Site
+    department: str
+    assignee_name: str
     sequence: int
     status: str = "pending"  # pending, in_progress, completed
-    completed_date: Optional[str] = None
-    assignee_id: Optional[str] = None
-    assignee_name: Optional[str] = None
-    department: Optional[str] = None
-
+    date_started: Optional[str] = None
+    date_completed: Optional[str] = None
+    checklist: List[ChecklistItem] = []
+    
 class PreSiteJob(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
