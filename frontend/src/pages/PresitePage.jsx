@@ -45,6 +45,7 @@ export default function PresitePage({ user, onLogout }) {
     const statusConfig = {
       new_deal_setup: { label: 'New Deal Setup', variant: 'default', className: 'bg-blue-500 text-white' },
       presite: { label: 'Presite', variant: 'default', className: 'bg-green-500 text-white' },
+      onsite: { label: 'Onsite Projects', variant: 'default', className: 'bg-purple-500 text-white' },
       completed: { label: 'Completed', variant: 'default', className: 'bg-slate-500 text-white' }
     };
     
