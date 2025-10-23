@@ -296,6 +296,32 @@ export default function NewDealSetUp({ user, onLogout }) {
                     placeholder="e.g., 450000"
                   />
                 </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="siteworks">Siteworks</Label>
+                  <Input
+                    id="siteworks"
+                    name="siteworks"
+                    type="number"
+                    step="0.01"
+                    value={formData.siteworks}
+                    onChange={handleInputChange}
+                    placeholder="e.g., 50000"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="optional_extras">Optional Extras</Label>
+                  <Input
+                    id="optional_extras"
+                    name="optional_extras"
+                    type="number"
+                    step="0.01"
+                    value={formData.optional_extras}
+                    onChange={handleInputChange}
+                    placeholder="e.g., 25000"
+                  />
+                </div>
               </div>
 
               <div className="flex gap-4">
