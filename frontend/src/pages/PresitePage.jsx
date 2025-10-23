@@ -59,9 +59,9 @@ export default function PresitePage({ user, onLogout }) {
 
   // Filter and search logic
   const filteredJobs = jobs.filter(job => {
-    // Default "all" filter excludes completed jobs (they've moved to onsite)
+    // Default "all" filter excludes completed and onsite jobs
     const matchesStatus = filterStatus === 'all' 
-      ? job.status !== 'completed'
+      ? (job.status !== 'completed' && job.status !== 'onsite')
       : job.status === filterStatus;
     const matchesSearch = searchQuery === '' || 
       job.job_no.toLowerCase().includes(searchQuery.toLowerCase()) ||
