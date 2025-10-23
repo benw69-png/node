@@ -1817,11 +1817,23 @@ async def update_presite_task(
         
         # Update the associated project status to "in_progress" (onsite)
         if job.get('project_id'):
+            # Load onsite tasks template
+            template = await db.onsite_task_templates.find_one({'id': 'single_storey_template'})
+            onsite_tasks = []
+            
+            if template and template.get('tasks'):
+                onsite_tasks = template['tasks']
+                # Ensure all tasks have proper IDs
+                for task in onsite_tasks:
+                    if 'id' not in task or not task['id']:
+                        task['id'] = str(uuid.uuid4())
+            
             await db.projects.update_one(
                 {"id": job['project_id']},
                 {"$set": {
                     "status": "in_progress",
                     "completion_percentage": 0,  # Reset for onsite phase
+                    "onsite_tasks": onsite_tasks,
                     "updated_at": datetime.now(timezone.utc).isoformat()
                 }}
             )
