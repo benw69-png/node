@@ -51,6 +51,8 @@ export default function PresiteJobDetails({ user, onLogout }) {
     setEditedJobData({
       job_no: job.job_no,
       client_name: job.client_name,
+      client_email: job.client_email,
+      client_phone: job.client_phone,
       site_address: job.site_address,
       rep: job.rep,
       ppa_signed_date: job.ppa_signed_date,
