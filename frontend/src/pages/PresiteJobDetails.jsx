@@ -132,35 +132,6 @@ export default function PresiteJobDetails({ user, onLogout }) {
     return <Circle className="w-5 h-5 text-slate-400" />;
   };
 
-  const getTasksByCategory = () => {
-    if (!job || !job.tasks) return {};
-    
-    const categories = {
-      planning: [],
-      contract: [],
-      prestart_variations: [],
-      final_plans: []
-    };
-    
-    job.tasks.forEach(task => {
-      if (categories[task.category]) {
-        categories[task.category].push(task);
-      }
-    });
-    
-    return categories;
-  };
-
-  const getCategoryTitle = (category) => {
-    const titles = {
-      planning: 'Planning Phase',
-      contract: 'Contract Phase',
-      prestart_variations: 'Prestart Variations',
-      final_plans: 'Final Plans'
-    };
-    return titles[category] || category;
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
@@ -172,8 +143,6 @@ export default function PresiteJobDetails({ user, onLogout }) {
   if (!job) {
     return null;
   }
-
-  const tasksByCategory = getTasksByCategory();
 
   return (
     <div className="min-h-screen bg-slate-50">
