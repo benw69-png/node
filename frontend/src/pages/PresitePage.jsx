@@ -267,6 +267,9 @@ export default function PresitePage({ user, onLogout }) {
           <div className="flex gap-6">
             {/* Table View */}
             <div className="flex-1 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+              <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                💡 <strong>Tip:</strong> Single-click to preview, double-click to open full details
+              </div>
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
