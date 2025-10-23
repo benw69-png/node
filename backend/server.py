@@ -1797,8 +1797,8 @@ async def update_presite_task(
     }
     
     # If all tasks completed, transition to Onsite Projects
-    if all_tasks_completed and job.get('status') != 'completed':
-        update_data['status'] = 'completed'
+    if all_tasks_completed and job.get('status') not in ['onsite', 'completed']:
+        update_data['status'] = 'onsite'
         
         # Update the associated project status to "in_progress" (onsite)
         if job.get('project_id'):
