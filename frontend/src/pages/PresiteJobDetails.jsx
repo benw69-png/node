@@ -92,6 +92,22 @@ export default function PresiteJobDetails({ user, onLogout }) {
     }
   };
 
+  const handleAddNote = async () => {
+    if (!newNote.trim()) {
+      toast.error('Please enter a note');
+      return;
+    }
+
+    try {
+      await api.post(`/presite-jobs/${jobId}/notes`, { text: newNote });
+      toast.success('Note added successfully');
+      setNewNote('');
+      loadJob();
+    } catch (error) {
+      toast.error('Failed to add note');
+    }
+  };
+
   const handleChecklistToggle = async (taskId, checklistItemId) => {
     const task = job.tasks.find(t => t.id === taskId);
     if (!task) return;
