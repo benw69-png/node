@@ -259,36 +259,136 @@ export default function PresiteJobDetails({ user, onLogout }) {
 
         {/* Job Details Card */}
         <Card className="mb-6">
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Job Details</CardTitle>
+            {!editingJob ? (
+              <Button variant="outline" size="sm" onClick={handleEditJob}>
+                <Edit className="w-4 h-4 mr-2" />
+                Edit
+              </Button>
+            ) : (
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={handleCancelEdit}>
+                  <X className="w-4 h-4 mr-2" />
+                  Cancel
+                </Button>
+                <Button size="sm" onClick={handleSaveJob}>
+                  <Save className="w-4 h-4 mr-2" />
+                  Save
+                </Button>
+              </div>
+            )}
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <div>
-                <Label className="text-slate-600">Site Address</Label>
-                <p className="font-medium mt-1">{job.site_address}</p>
+            {!editingJob ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div>
+                  <Label className="text-slate-600">Job No.</Label>
+                  <p className="font-medium mt-1">{job.job_no}</p>
+                </div>
+                <div>
+                  <Label className="text-slate-600">Client Name</Label>
+                  <p className="font-medium mt-1">{job.client_name}</p>
+                </div>
+                <div>
+                  <Label className="text-slate-600">Site Address</Label>
+                  <p className="font-medium mt-1">{job.site_address}</p>
+                </div>
+                <div>
+                  <Label className="text-slate-600">Sales Rep</Label>
+                  <p className="font-medium mt-1">{job.rep}</p>
+                </div>
+                <div>
+                  <Label className="text-slate-600">Client Liaison</Label>
+                  <p className="font-medium mt-1">{job.client_liaison || 'Not assigned'}</p>
+                </div>
+                <div>
+                  <Label className="text-slate-600">Contract Value</Label>
+                  <p className="font-medium mt-1">
+                    {job.contract_value ? `$${job.contract_value.toLocaleString()}` : 'N/A'}
+                  </p>
+                </div>
+                <div>
+                  <Label className="text-slate-600">PPA Signed Date</Label>
+                  <p className="font-medium mt-1">
+                    {job.ppa_signed_date ? new Date(job.ppa_signed_date).toLocaleDateString() : 'N/A'}
+                  </p>
+                </div>
               </div>
-              <div>
-                <Label className="text-slate-600">Sales Rep</Label>
-                <p className="font-medium mt-1">{job.rep}</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label>Job No.</Label>
+                  <Input
+                    value={editedJobData.job_no}
+                    onChange={(e) => setEditedJobData({ ...editedJobData, job_no: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Client Name</Label>
+                  <Input
+                    value={editedJobData.client_name}
+                    onChange={(e) => setEditedJobData({ ...editedJobData, client_name: e.target.value })}
+                  />
+                </div>
+                <div className="md:col-span-2">
+                  <Label>Site Address</Label>
+                  <Input
+                    value={editedJobData.site_address}
+                    onChange={(e) => setEditedJobData({ ...editedJobData, site_address: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Sales Rep</Label>
+                  <Select 
+                    onValueChange={handleRepChange}
+                    value={editedJobData.rep && !showOtherRep ? editedJobData.rep : undefined}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select Sales Rep" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {salesReps.map((rep) => (
+                        <SelectItem key={rep} value={rep}>
+                          {rep}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {showOtherRep && (
+                    <Input
+                      value={editedJobData.rep || ''}
+                      onChange={(e) => setEditedJobData({ ...editedJobData, rep: e.target.value })}
+                      placeholder="Enter sales rep name"
+                      className="mt-2"
+                    />
+                  )}
+                </div>
+                <div>
+                  <Label>Client Liaison</Label>
+                  <Input
+                    value={editedJobData.client_liaison || ''}
+                    onChange={(e) => setEditedJobData({ ...editedJobData, client_liaison: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Contract Value</Label>
+                  <Input
+                    type="number"
+                    value={editedJobData.contract_value || ''}
+                    onChange={(e) => setEditedJobData({ ...editedJobData, contract_value: parseFloat(e.target.value) })}
+                  />
+                </div>
+                <div>
+                  <Label>PPA Signed Date</Label>
+                  <Input
+                    type="date"
+                    value={editedJobData.ppa_signed_date || ''}
+                    onChange={(e) => setEditedJobData({ ...editedJobData, ppa_signed_date: e.target.value })}
+                  />
+                </div>
               </div>
-              <div>
-                <Label className="text-slate-600">Client Liaison</Label>
-                <p className="font-medium mt-1">{job.client_liaison || 'Not assigned'}</p>
-              </div>
-              <div>
-                <Label className="text-slate-600">Contract Value</Label>
-                <p className="font-medium mt-1">
-                  {job.contract_value ? `$${job.contract_value.toLocaleString()}` : 'N/A'}
-                </p>
-              </div>
-              <div>
-                <Label className="text-slate-600">PPA Signed Date</Label>
-                <p className="font-medium mt-1">
-                  {job.ppa_signed_date ? new Date(job.ppa_signed_date).toLocaleDateString() : 'N/A'}
-                </p>
-              </div>
-            </div>
+            )}
           </CardContent>
         </Card>
 
