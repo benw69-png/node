@@ -193,6 +193,30 @@ export default function NewDealSetUp({ user, onLogout }) {
                   />
                 </div>
 
+                <div className="space-y-2">
+                  <Label htmlFor="client_email">Client Email</Label>
+                  <Input
+                    id="client_email"
+                    name="client_email"
+                    type="email"
+                    value={formData.client_email}
+                    onChange={handleInputChange}
+                    placeholder="e.g., john.smith@email.com"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="client_phone">Client Phone</Label>
+                  <Input
+                    id="client_phone"
+                    name="client_phone"
+                    type="tel"
+                    value={formData.client_phone}
+                    onChange={handleInputChange}
+                    placeholder="e.g., 0400 123 456"
+                  />
+                </div>
+
                 <div className="space-y-2 md:col-span-2">
                   <Label htmlFor="site_address">Site Address *</Label>
                   <Input
