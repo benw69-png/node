@@ -534,6 +534,55 @@ export default function PresiteJobDetails({ user, onLogout }) {
             </CardContent>
           </Card>
         </div>
+
+        {/* Notes Section */}
+        <div className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Notes</CardTitle>
+              <CardDescription>Add notes and updates about this job. All notes are timestamped and attributed to the author.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {/* Add Note Form */}
+              <div className="mb-6">
+                <Label htmlFor="new_note">Add a Note</Label>
+                <div className="flex gap-2 mt-2">
+                  <Textarea
+                    id="new_note"
+                    value={newNote}
+                    onChange={(e) => setNewNote(e.target.value)}
+                    placeholder="Type your note here..."
+                    rows={3}
+                    className="flex-1"
+                  />
+                  <Button onClick={handleAddNote} className="self-end">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Note
+                  </Button>
+                </div>
+              </div>
+
+              {/* Display Notes */}
+              <div className="space-y-4">
+                {job.notes && job.notes.length > 0 ? (
+                  [...job.notes].reverse().map((note) => (
+                    <div key={note.id} className="border-l-4 border-blue-500 pl-4 py-2 bg-slate-50 rounded">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-semibold text-slate-900">{note.author_name}</span>
+                        <span className="text-sm text-slate-500">
+                          {new Date(note.created_at).toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="text-slate-700 whitespace-pre-wrap">{note.text}</p>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-slate-500 text-center py-8">No notes yet. Add the first note above.</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
