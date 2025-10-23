@@ -285,11 +285,13 @@ export default function PresitePage({ user, onLogout }) {
                         draggable={true}
                         onDragStart={(e) => handleDragStart(e, job)}
                         onClick={() => handleRowClick(job)}
+                        onDoubleClick={() => handleRowDoubleClick(job)}
                         className={`border-b border-slate-100 cursor-pointer transition-colors ${
                           selectedJob?.id === job.id
                             ? 'bg-blue-50 hover:bg-blue-100'
                             : 'hover:bg-slate-50'
                         }`}
+                        title="Double-click to open job details"
                       >
                         <td className="py-3 px-4">
                           <span className="font-semibold text-slate-900">{job.job_no}</span>
