@@ -357,6 +357,7 @@ class PreSiteJobCreate(BaseModel):
 
 class PreSiteJobUpdate(BaseModel):
     job_no: Optional[str] = None
+    job_type: Optional[str] = None
     client_name: Optional[str] = None
     client_email: Optional[str] = None
     client_phone: Optional[str] = None
