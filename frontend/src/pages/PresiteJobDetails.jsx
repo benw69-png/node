@@ -87,15 +87,6 @@ export default function PresiteJobDetails({ user, onLogout }) {
     }
   };
 
-  const getTaskIcon = (status) => {
-    if (status === 'completed') {
-      return <CheckCircle2 className="w-5 h-5 text-green-600" />;
-    } else if (status === 'in_progress') {
-      return <Clock className="w-5 h-5 text-blue-600" />;
-    }
-    return <Circle className="w-5 h-5 text-slate-400" />;
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
