@@ -324,6 +324,18 @@ export default function PresiteJobDetails({ user, onLogout }) {
                   </p>
                 </div>
                 <div>
+                  <Label className="text-slate-600">Siteworks</Label>
+                  <p className="font-medium mt-1">
+                    {job.siteworks ? `$${job.siteworks.toLocaleString()}` : 'N/A'}
+                  </p>
+                </div>
+                <div>
+                  <Label className="text-slate-600">Optional Extras</Label>
+                  <p className="font-medium mt-1">
+                    {job.optional_extras ? `$${job.optional_extras.toLocaleString()}` : 'N/A'}
+                  </p>
+                </div>
+                <div>
                   <Label className="text-slate-600">PPA Signed Date</Label>
                   <p className="font-medium mt-1">
                     {job.ppa_signed_date ? new Date(job.ppa_signed_date).toLocaleDateString() : 'N/A'}
