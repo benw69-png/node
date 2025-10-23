@@ -144,7 +144,7 @@ export default function ProjectManagement({ user, onLogout }) {
           </a>
           <a href="/projects" className="sidebar-item active" data-testid="nav-projects">
             <FolderKanban className="w-5 h-5" />
-            Projects
+            Onsite Projects
           </a>
           <a href="/workflow-admin" className="sidebar-item" data-testid="nav-workflow">
             <HardHat className="w-5 h-5" />
