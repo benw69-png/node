@@ -1175,15 +1175,15 @@ def create_presite_tasks():
 
 @api_router.post("/presite-jobs", response_model=PreSiteJob)
 async def create_presite_job(job_input: PreSiteJobCreate, current_user: dict = Depends(get_current_user)):
-    """Create a new presite job with automated task workflow and corresponding project"""
+    """Create a new presite job and corresponding project"""
     # Check if job_no already exists
     existing = await db.presite_jobs.find_one({"job_no": job_input.job_no})
     if existing:
         raise HTTPException(status_code=400, detail="Job number already exists")
     
-    # Create job with automated tasks
+    # Create job without tasks
     job_obj = PreSiteJob(**job_input.model_dump())
-    job_obj.tasks = create_presite_tasks()
+    job_obj.tasks = []  # No tasks
     
     # Create corresponding project
     project_data = {
