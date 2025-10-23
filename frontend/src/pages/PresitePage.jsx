@@ -3,8 +3,8 @@ import { api } from '@/App';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { LayoutDashboard, FolderKanban, Users, TrendingUp, LogOut, Menu, X, HardHat, Briefcase, FileText, Plus, Building2, DollarSign, Calendar } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { LayoutDashboard, FolderKanban, Users, TrendingUp, LogOut, Menu, X, HardHat, Briefcase, FileText, Plus, Building2, DollarSign, Calendar, Search, Edit, Eye, Mail, Phone } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import DeleteBin from '@/components/DeleteBin';
 
@@ -13,11 +13,22 @@ export default function PresitePage({ user, onLogout }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filterStatus, setFilterStatus] = useState('all'); // all, new_deal_setup, presite
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedJob, setSelectedJob] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const jobsPerPage = 25;
 
   useEffect(() => {
     loadJobs();
   }, []);
+
+  useEffect(() => {
+    // Auto-select first job when jobs load
+    if (jobs.length > 0 && !selectedJob) {
+      setSelectedJob(jobs[0]);
+    }
+  }, [jobs]);
 
   const loadJobs = async () => {
     try {
@@ -32,9 +43,9 @@ export default function PresitePage({ user, onLogout }) {
 
   const getStatusBadge = (status) => {
     const statusConfig = {
-      new_deal_setup: { label: 'New Deal Setup', variant: 'default', className: 'bg-blue-500' },
-      presite: { label: 'Presite', variant: 'default', className: 'bg-green-500' },
-      completed: { label: 'Completed', variant: 'default', className: 'bg-slate-500' }
+      new_deal_setup: { label: 'New Deal Setup', variant: 'default', className: 'bg-blue-500 text-white' },
+      presite: { label: 'Presite', variant: 'default', className: 'bg-green-500 text-white' },
+      completed: { label: 'Completed', variant: 'default', className: 'bg-slate-500 text-white' }
     };
     
     const config = statusConfig[status] || statusConfig.new_deal_setup;
@@ -45,24 +56,37 @@ export default function PresitePage({ user, onLogout }) {
     );
   };
 
-  const filteredJobs = filterStatus === 'all' 
-    ? jobs 
-    : jobs.filter(job => job.status === filterStatus);
+  // Filter and search logic
+  const filteredJobs = jobs.filter(job => {
+    const matchesStatus = filterStatus === 'all' || job.status === filterStatus;
+    const matchesSearch = searchQuery === '' || 
+      job.job_no.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      job.client_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      job.site_address.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      job.rep.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesStatus && matchesSearch;
+  });
+
+  // Pagination
+  const totalPages = Math.ceil(filteredJobs.length / jobsPerPage);
+  const startIndex = (currentPage - 1) * jobsPerPage;
+  const endIndex = startIndex + jobsPerPage;
+  const paginatedJobs = filteredJobs.slice(startIndex, endIndex);
 
   const handleBinDelete = async (itemId, deleteType) => {
     if (deleteType === 'presite') {
       try {
-        // Delete both the presite job and its associated project
         const job = jobs.find(j => j.id === itemId);
-        
         await api.delete(`/presite-jobs/${itemId}`);
         
-        // Also delete the associated project if it exists
         if (job && job.project_id) {
           await api.delete(`/projects/${job.project_id}`);
         }
         
         toast.success('Presite job deleted successfully');
+        if (selectedJob?.id === itemId) {
+          setSelectedJob(null);
+        }
         loadJobs();
       } catch (error) {
         toast.error('Failed to delete presite job');
@@ -74,6 +98,10 @@ export default function PresitePage({ user, onLogout }) {
     e.dataTransfer.setData('itemId', job.id);
     e.dataTransfer.setData('itemName', `${job.job_no} - ${job.client_name}`);
     e.dataTransfer.setData('deleteType', 'presite');
+  };
+
+  const handleRowClick = (job) => {
+    setSelectedJob(job);
   };
 
   return (
