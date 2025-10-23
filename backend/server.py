@@ -59,6 +59,19 @@ class Token(BaseModel):
     token_type: str
     user: User
 
+class OnsiteTask(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    task_number: int
+    name: str
+    department: str
+    status: str = "pending"  # pending, in_progress, completed
+    date_started: Optional[str] = None
+    date_completed: Optional[str] = None
+    date_ordered: Optional[str] = None
+    assignee: Optional[str] = None
+    notes: str = ""
+
 class Project(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -74,6 +87,8 @@ class Project(BaseModel):
     supervisor_name: Optional[str] = None
     description: Optional[str] = None
     completion_percentage: int = 0
+    notes: Optional[str] = None
+    onsite_tasks: List[OnsiteTask] = []
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class ProjectCreate(BaseModel):
