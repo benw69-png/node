@@ -402,6 +402,90 @@ export default function PresiteJobDetails({ user, onLogout }) {
             )}
           </CardContent>
         </Card>
+
+        {/* Pre Site Tasks Section */}
+        <div className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Pre Site Tasks ({job.tasks ? job.tasks.filter(t => t.status === 'completed').length : 0}/{job.tasks ? job.tasks.length : 0})</CardTitle>
+              <CardDescription>Complete all tasks in sequence. Each task must have all checklist items checked before completion.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {job.tasks && job.tasks.map((task, index) => (
+                  <div
+                    key={task.id}
+                    className={`border rounded-lg p-4 transition-all ${
+                      task.status === 'completed' ? 'bg-green-50 border-green-200' :
+                      task.status === 'in_progress' ? 'bg-blue-50 border-blue-200' :
+                      'bg-slate-50 border-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-start gap-3 flex-1">
+                        {getTaskStatusIcon(task.status)}
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-sm font-semibold text-slate-600">Task {task.sequence}</span>
+                            <h3 className="font-semibold text-slate-900">{task.name}</h3>
+                          </div>
+                          <div className="flex flex-wrap gap-3 text-sm text-slate-600 mb-2">
+                            <span>📋 {task.department}</span>
+                            <span>👤 {task.assignee_name}</span>
+                            {task.date_started && (
+                              <span>🕐 Started: {new Date(task.date_started).toLocaleDateString()}</span>
+                            )}
+                            {task.date_completed && (
+                              <span>✅ Completed: {new Date(task.date_completed).toLocaleDateString()}</span>
+                            )}
+                          </div>
+
+                          {/* Checklist Items */}
+                          {task.checklist && task.checklist.length > 0 && (
+                            <div className="mt-3 space-y-2 pl-8">
+                              {task.checklist.map((item) => (
+                                <div key={item.id} className="flex items-start gap-2">
+                                  <input
+                                    type="checkbox"
+                                    checked={item.completed}
+                                    onChange={() => handleChecklistToggle(task.id, item.id)}
+                                    disabled={task.status === 'completed' || task.status === 'pending'}
+                                    className="mt-1 w-4 h-4 text-blue-600 rounded focus:ring-blue-500 disabled:opacity-50"
+                                  />
+                                  <label className={`text-sm ${item.completed ? 'line-through text-slate-500' : 'text-slate-700'}`}>
+                                    {item.text}
+                                  </label>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {getTaskStatusBadge(task.status)}
+                        {task.status === 'pending' && index === 0 && (
+                          <Button size="sm" onClick={() => handleTaskStart(task.id)}>
+                            Start Task
+                          </Button>
+                        )}
+                        {task.status === 'in_progress' && (
+                          <Button
+                            size="sm"
+                            onClick={() => handleTaskComplete(task.id)}
+                            className="bg-green-600 hover:bg-green-700"
+                          >
+                            Mark Complete
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
