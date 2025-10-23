@@ -371,11 +371,14 @@ export default function PresitePage({ user, onLogout }) {
                                 ? 'bg-blue-500 text-white' 
                                 : job.status === 'presite' 
                                 ? 'bg-green-500 text-white' 
+                                : job.status === 'onsite'
+                                ? 'bg-purple-500 text-white'
                                 : 'bg-slate-500 text-white'
                             }`}
                           >
                             <option value="new_deal_setup">New Deal Setup</option>
                             <option value="presite">Presite</option>
+                            <option value="onsite">Onsite Projects</option>
                             <option value="completed">Completed</option>
                           </select>
                         </td>
