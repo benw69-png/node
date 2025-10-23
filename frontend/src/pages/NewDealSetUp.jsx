@@ -62,7 +62,9 @@ export default function NewDealSetUp({ user, onLogout }) {
     try {
       const payload = {
         ...formData,
-        contract_value: formData.contract_value ? parseFloat(formData.contract_value) : null
+        contract_value: formData.contract_value ? parseFloat(formData.contract_value) : null,
+        siteworks: formData.siteworks ? parseFloat(formData.siteworks) : null,
+        optional_extras: formData.optional_extras ? parseFloat(formData.optional_extras) : null
       };
       
       await api.post('/presite-jobs', payload);
@@ -78,6 +80,8 @@ export default function NewDealSetUp({ user, onLogout }) {
         rep: '',
         ppa_signed_date: '',
         contract_value: '',
+        siteworks: '',
+        optional_extras: '',
         client_liaison: ''
       });
       setShowOtherRep(false);
