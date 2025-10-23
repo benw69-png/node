@@ -319,7 +319,7 @@ class PreSiteJob(BaseModel):
     siteworks: Optional[float] = None
     optional_extras: Optional[float] = None
     client_liaison: Optional[str] = None
-    status: str = "new_deal_setup"  # new_deal_setup, presite, completed
+    status: str = "new_deal_setup"  # new_deal_setup, presite, onsite, completed
     project_id: Optional[str] = None  # Link to corresponding project
     tasks: List[PreSiteTask] = []
     notes: List[JobNote] = []
