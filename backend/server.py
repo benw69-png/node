@@ -1725,6 +1725,32 @@ async def update_presite_job(job_id: str, job_update: PreSiteJobUpdate, current_
     update_data = {k: v for k, v in job_update.model_dump().items() if v is not None}
     update_data['updated_at'] = datetime.now(timezone.utc).isoformat()
     
+    # If status is being changed to "onsite", load onsite tasks template for the project
+    if update_data.get('status') == 'onsite' and job.get('status') != 'onsite':
+        project_id = job.get('project_id')
+        if project_id:
+            # Load onsite tasks template
+            template = await db.onsite_task_templates.find_one({'id': 'single_storey_template'})
+            onsite_tasks = []
+            
+            if template and template.get('tasks'):
+                onsite_tasks = template['tasks']
+                # Ensure all tasks have proper IDs
+                for task in onsite_tasks:
+                    if 'id' not in task or not task['id']:
+                        task['id'] = str(uuid.uuid4())
+            
+            # Update project with onsite tasks and in_progress status
+            await db.projects.update_one(
+                {"id": project_id},
+                {"$set": {
+                    "status": "in_progress",
+                    "onsite_tasks": onsite_tasks,
+                    "completion_percentage": 0,
+                    "updated_at": datetime.now(timezone.utc).isoformat()
+                }}
+            )
+    
     await db.presite_jobs.update_one({"id": job_id}, {"$set": update_data})
     
     updated_job = await db.presite_jobs.find_one({"id": job_id}, {"_id": 0})
