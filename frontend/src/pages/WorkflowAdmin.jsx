@@ -152,7 +152,7 @@ export default function WorkflowAdmin({ user, onLogout }) {
           </a>
           <a href="/projects" className="sidebar-item" data-testid="nav-projects">
             <FolderKanban className="w-5 h-5" />
-            Projects
+            Onsite Projects
           </a>
           <a href="/workflow-admin" className="sidebar-item active" data-testid="nav-workflow">
             <HardHat className="w-5 h-5" />
