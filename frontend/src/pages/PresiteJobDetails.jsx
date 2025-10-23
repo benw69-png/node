@@ -209,7 +209,7 @@ export default function PresiteJobDetails({ user, onLogout }) {
           </a>
           <a href="/projects" className="sidebar-item">
             <FolderKanban className="w-5 h-5" />
-            Projects
+            Onsite Projects
           </a>
           <a href="/workflow-admin" className="sidebar-item">
             <HardHat className="w-5 h-5" />
