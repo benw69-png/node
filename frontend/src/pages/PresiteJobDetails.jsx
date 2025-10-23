@@ -423,6 +423,22 @@ export default function PresiteJobDetails({ user, onLogout }) {
                   />
                 </div>
                 <div>
+                  <Label>Siteworks</Label>
+                  <Input
+                    type="number"
+                    value={editedJobData.siteworks || ''}
+                    onChange={(e) => setEditedJobData({ ...editedJobData, siteworks: parseFloat(e.target.value) })}
+                  />
+                </div>
+                <div>
+                  <Label>Optional Extras</Label>
+                  <Input
+                    type="number"
+                    value={editedJobData.optional_extras || ''}
+                    onChange={(e) => setEditedJobData({ ...editedJobData, optional_extras: parseFloat(e.target.value) })}
+                  />
+                </div>
+                <div>
                   <Label>PPA Signed Date</Label>
                   <Input
                     type="date"
