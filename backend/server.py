@@ -1138,44 +1138,478 @@ async def get_unread_count(current_user: dict = Depends(get_current_user)):
 
 # PreSite Job Management Routes
 def create_presite_tasks():
-    """Generate the complete list of automated presite workflow tasks"""
+    """Generate the complete list of 44 presite workflow tasks based on Job Tasks v1.csv"""
     tasks = []
     
-    # Planning Phase (DA/Planning)
-    tasks.append(PreSiteTask(name="DA/Planning Submitted", category="planning", sequence=1))
-    tasks.append(PreSiteTask(name="DA/Planning Approved", category="planning", sequence=2))
-    tasks.append(PreSiteTask(name="WD Complete", category="planning", sequence=3))
+    # Task 1: New Deal Set Up
+    tasks.append(PreSiteTask(
+        name="New Deal Set Up",
+        category="Pre Site",
+        department="Administration",
+        assignee_name="Mark van Aarde",
+        sequence=1,
+        checklist=[
+            ChecklistItem(text="All relevant documents saved to system"),
+            ChecklistItem(text="Job lever-arch file opened"),
+            ChecklistItem(text="Check plan and specification against original, record any deductions")
+        ]
+    ))
     
-    # Contract Phase
-    tasks.append(PreSiteTask(name="Contract Presented", category="contract", sequence=4))
-    tasks.append(PreSiteTask(name="Contract Signed", category="contract", sequence=5))
-    tasks.append(PreSiteTask(name="Prestart Ready", category="contract", sequence=6))
+    # Task 2: Contour survey ordered
+    tasks.append(PreSiteTask(
+        name="Contour survey ordered",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=2,
+        checklist=[ChecklistItem(text="Check survey not already supplied")]
+    ))
     
-    # Prestart Variations Phase (9 tasks)
-    prestart_var_tasks = [
-        "To Estimator", "To Client", "Signed", "Checked into Drafting",
-        "Completed by Drafting", "Checked by Client Liaison", 
-        "Checked by Senior", "Sent to Client", "Variations Signed"
+    # Task 3: Dial before you dig
+    tasks.append(PreSiteTask(
+        name="Dial before you dig",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=3,
+        checklist=[]
+    ))
+    
+    # Task 4: Submit for BAL report/certificate
+    tasks.append(PreSiteTask(
+        name="Submit for BAL report/certificate",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=4,
+        checklist=[]
+    ))
+    
+    # Task 5: Submit for Noise assessment
+    tasks.append(PreSiteTask(
+        name="Submit for Noise assessment",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=5,
+        checklist=[]
+    ))
+    
+    # Task 6: Submit for Site Classification
+    tasks.append(PreSiteTask(
+        name="Submit for Site Classification",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=6,
+        checklist=[]
+    ))
+    
+    # Task 7: Planning check
+    tasks.append(PreSiteTask(
+        name="Planning check",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=7,
+        checklist=[
+            ChecklistItem(text="Check if planning approval required"),
+            ChecklistItem(text="Check if developer approval required")
+        ]
+    ))
+    
+    # Task 8: Generate planning drawings
+    tasks.append(PreSiteTask(
+        name="Generate planning drawings",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=8,
+        checklist=[]
+    ))
+    
+    # Task 9: Submit for planning/developers approval
+    tasks.append(PreSiteTask(
+        name="Submit for planning/developers approval",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=9,
+        checklist=[
+            ChecklistItem(text="Submission date logged"),
+            ChecklistItem(text="Fees paid"),
+            ChecklistItem(text="Receipt date logged"),
+            ChecklistItem(text="DA number logged")
+        ]
+    ))
+    
+    # Task 10: Planning approval received
+    tasks.append(PreSiteTask(
+        name="Planning approval received",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=10,
+        checklist=[
+            ChecklistItem(text="Planning approval checked"),
+            ChecklistItem(text="Stamped plans saved to system"),
+            ChecklistItem(text="Planning amendments logged"),
+            ChecklistItem(text="Variations raised for changes")
+        ]
+    ))
+    
+    # Tasks 11-15: Quotes (Estimating - Mark van Aarde)
+    quote_tasks = [
+        "Earthworks quotes",
+        "Stormwater quotes",
+        "Retaining quotes",
+        "A/C quotes",
+        "Turnkey quotes"
     ]
-    for idx, task_name in enumerate(prestart_var_tasks, start=7):
+    for idx, task_name in enumerate(quote_tasks, start=11):
+        checklist = [ChecklistItem(text=f"{task_name.split()[0]} quote requested")] if idx <= 14 else []
         tasks.append(PreSiteTask(
-            name=f"Prestart Variations - {task_name}",
-            category="prestart_variations",
-            sequence=idx
+            name=task_name,
+            category="Pre Site",
+            department="Estimating",
+            assignee_name="Mark van Aarde",
+            sequence=idx,
+            checklist=checklist
         ))
     
-    # Final Plans Phase (9 tasks)
-    final_plans_tasks = [
-        "Checked into Drafting", "Completed by Drafting", "Checked by Client Liaison",
-        "Checked by Senior", "Sent to Client", "Signed", "WD Issue to Preline",
-        "Plans Issue to Preline", "Ready for Handover"
-    ]
-    for idx, task_name in enumerate(final_plans_tasks, start=16):
-        tasks.append(PreSiteTask(
-            name=f"Final Plans - {task_name}",
-            category="final_plans",
-            sequence=idx
-        ))
+    # Task 16-17: Working drawings
+    tasks.append(PreSiteTask(
+        name="Generate working drawings",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=16,
+        checklist=[]
+    ))
+    
+    tasks.append(PreSiteTask(
+        name="Check working drawings",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=17,
+        checklist=[]
+    ))
+    
+    # Task 18: Submit for energy report
+    tasks.append(PreSiteTask(
+        name="Submit for energy report",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=18,
+        checklist=[]
+    ))
+    
+    # Tasks 19-21: Report checking (Estimating)
+    tasks.append(PreSiteTask(
+        name="Energy report checked & priced",
+        category="Pre Site",
+        department="Estimating",
+        assignee_name="Mark van Aarde",
+        sequence=19,
+        checklist=[
+            ChecklistItem(text="Obtain quotes if required"),
+            ChecklistItem(text="Raise variation as required")
+        ]
+    ))
+    
+    tasks.append(PreSiteTask(
+        name="BAL report checked & priced",
+        category="Pre Site",
+        department="Estimating",
+        assignee_name="Mark van Aarde",
+        sequence=20,
+        checklist=[ChecklistItem(text="Raise variation as required")]
+    ))
+    
+    tasks.append(PreSiteTask(
+        name="Noise report checked & priced",
+        category="Pre Site",
+        department="Estimating",
+        assignee_name="Mark van Aarde",
+        sequence=21,
+        checklist=[ChecklistItem(text="Raise variation as required")]
+    ))
+    
+    # Task 22: Generate contract
+    tasks.append(PreSiteTask(
+        name="Generate contract",
+        category="Pre Site",
+        department="Administration",
+        assignee_name="Mark van Aarde",
+        sequence=22,
+        checklist=[
+            ChecklistItem(text="Client details checked"),
+            ChecklistItem(text="Planning approval changes checked"),
+            ChecklistItem(text="Provisional sums checked")
+        ]
+    ))
+    
+    # Task 23: Contract signing
+    tasks.append(PreSiteTask(
+        name="Contract signing",
+        category="Pre Site",
+        department="Administration",
+        assignee_name="Mark van Aarde",
+        sequence=23,
+        checklist=[
+            ChecklistItem(text="Contract checked"),
+            ChecklistItem(text="Contract submitted to Client"),
+            ChecklistItem(text="Contract signed by Client"),
+            ChecklistItem(text="Contract signed by Danmar")
+        ]
+    ))
+    
+    # Task 24: Prepare Client for prestart
+    tasks.append(PreSiteTask(
+        name="Prepare Client for prestart",
+        category="Pre Site",
+        department="Sales",
+        assignee_name="Sales Team",
+        sequence=24,
+        checklist=[
+            ChecklistItem(text="Prestart pack provided to client"),
+            ChecklistItem(text="Client portal selections complete")
+        ]
+    ))
+    
+    # Tasks 25-27: Engineering
+    tasks.append(PreSiteTask(
+        name="Submit for engineering",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=25,
+        checklist=[]
+    ))
+    
+    tasks.append(PreSiteTask(
+        name="Check engineering",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=26,
+        checklist=[]
+    ))
+    
+    tasks.append(PreSiteTask(
+        name="Engineering variation notification",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=27,
+        checklist=[
+            ChecklistItem(text="Required changes logged and submitted to Estimating/prestart consultant for variation to be raised")
+        ]
+    ))
+    
+    # Tasks 28-30: Compliance docs
+    tasks.append(PreSiteTask(
+        name="WAWA",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=28,
+        checklist=[ChecklistItem(text="Submitted")]
+    ))
+    
+    tasks.append(PreSiteTask(
+        name="CDC",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=29,
+        checklist=[
+            ChecklistItem(text="Submitted"),
+            ChecklistItem(text="Received")
+        ]
+    ))
+    
+    tasks.append(PreSiteTask(
+        name="BA20",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=30,
+        checklist=[ChecklistItem(text="Submitted")]
+    ))
+    
+    # Task 31: Finance approval
+    tasks.append(PreSiteTask(
+        name="Finance approval",
+        category="Pre Site",
+        department="Accounts",
+        assignee_name="Maureen van Aarde",
+        sequence=31,
+        checklist=[ChecklistItem(text="Requested")]
+    ))
+    
+    # Task 32: Engineering variations
+    tasks.append(PreSiteTask(
+        name="Engineering variations",
+        category="Pre Site",
+        department="Estimating",
+        assignee_name="Mark van Aarde, Paul Colangelo",
+        sequence=32,
+        checklist=[
+            ChecklistItem(text="Engineering variations raised"),
+            ChecklistItem(text="Engineering variations submitted to Client"),
+            ChecklistItem(text="Engineering variations signed")
+        ]
+    ))
+    
+    # Task 33: Prestart meeting
+    tasks.append(PreSiteTask(
+        name="Prestart meeting",
+        category="Pre Site",
+        department="Prestart",
+        assignee_name="Angela Oliver, Joanne Derecourt",
+        sequence=33,
+        checklist=[
+            ChecklistItem(text="Meeting requested"),
+            ChecklistItem(text="Meeting confirmed"),
+            ChecklistItem(text="Meeting complete")
+        ]
+    ))
+    
+    # Task 34: Prestart variations logged
+    tasks.append(PreSiteTask(
+        name="Prestart variations logged",
+        category="Pre Site",
+        department="Prestart",
+        assignee_name="Angela Oliver, Joanne Derecourt",
+        sequence=34,
+        checklist=[]
+    ))
+    
+    # Task 35: Prestart variations pricing
+    tasks.append(PreSiteTask(
+        name="Prestart variations pricing",
+        category="Pre Site",
+        department="Estimating",
+        assignee_name="Angela Oliver, Joanne Derecourt",
+        sequence=35,
+        checklist=[
+            ChecklistItem(text="Quotes requested"),
+            ChecklistItem(text="Quotes received"),
+            ChecklistItem(text="Quotes saved in client file"),
+            ChecklistItem(text="Checked")
+        ]
+    ))
+    
+    # Task 36: Prestart variations sign-off
+    tasks.append(PreSiteTask(
+        name="Prestart variations sign-off",
+        category="Pre Site",
+        department="Prestart",
+        assignee_name="Angela Oliver, Joanne Derecourt",
+        sequence=36,
+        checklist=[
+            ChecklistItem(text="Variations submitted to Client"),
+            ChecklistItem(text="Variations signed by Client"),
+            ChecklistItem(text="Variations signed by Danmar")
+        ]
+    ))
+    
+    # Task 37: Final plans requested
+    tasks.append(PreSiteTask(
+        name="Final plans requested",
+        category="Pre Site",
+        department="Prestart",
+        assignee_name="Angela Oliver, Joanne Derecourt",
+        sequence=37,
+        checklist=[]
+    ))
+    
+    # Task 38: Generate final plans
+    tasks.append(PreSiteTask(
+        name="Generate final plans",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=38,
+        checklist=[
+            ChecklistItem(text="Final plans checked"),
+            ChecklistItem(text="Final plans submitted to Client Liaison")
+        ]
+    ))
+    
+    # Task 39: Final plans sign-off
+    tasks.append(PreSiteTask(
+        name="Final plans sign-off",
+        category="Pre Site",
+        department="Prestart",
+        assignee_name="Angela Oliver, Joanne Derecourt",
+        sequence=39,
+        checklist=[
+            ChecklistItem(text="Final plans checked"),
+            ChecklistItem(text="Final plans submitted to Client"),
+            ChecklistItem(text="Final plans signed by Client"),
+            ChecklistItem(text="Final plans signed by Danmar")
+        ]
+    ))
+    
+    # Task 40: Building permit
+    tasks.append(PreSiteTask(
+        name="Building permit",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=40,
+        checklist=[ChecklistItem(text="Requested")]
+    ))
+    
+    # Task 41: Crossover application
+    tasks.append(PreSiteTask(
+        name="Crossover application",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=41,
+        checklist=[
+            ChecklistItem(text="Requested"),
+            ChecklistItem(text="Checked")
+        ]
+    ))
+    
+    # Task 42: CTF levy paid
+    tasks.append(PreSiteTask(
+        name="CTF levy paid",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=42,
+        checklist=[]
+    ))
+    
+    # Task 43: Indemnity
+    tasks.append(PreSiteTask(
+        name="Indemnity",
+        category="Pre Site",
+        department="Drafting",
+        assignee_name="Carl Anderson",
+        sequence=43,
+        checklist=[]
+    ))
+    
+    # Task 44: Balance of deposit claim
+    tasks.append(PreSiteTask(
+        name="Balance of deposit claim",
+        category="Pre Site",
+        department="Accounts",
+        assignee_name="Maureen van Aarde",
+        sequence=44,
+        checklist=[
+            ChecklistItem(text="Issued"),
+            ChecklistItem(text="Paid")
+        ]
+    ))
     
     return [task.model_dump() for task in tasks]
 
